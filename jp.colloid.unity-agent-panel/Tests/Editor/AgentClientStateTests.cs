@@ -1170,6 +1170,148 @@ namespace Colloid.AgentPanel.Tests
         }
 
         // ------------------------------------------------------------------
+        // Turns the CLI starts by itself (design note
+        // 2026-11-29-cli-initiated-turn-status.md): a background command or
+        // agent finished, the model was handed its task notification and
+        // went back to work with no user message from the panel. The client
+        // used to sit in Ready ("Idle" in the status bar) for all of it.
+        // ------------------------------------------------------------------
+
+        /// <summary>Runs one ordinary turn to completion, leaving the client idle.</summary>
+        private void CompleteOneTurn()
+        {
+            MakeReady();
+            _client.SendUserText("go");
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl",
+                "\"type\":\"result\"", "\"result\":\"DONE\""));
+            PumpAll();
+            Assert.AreEqual(AgentClientState.Ready, _client.State, "precondition");
+            Assert.IsFalse(_client.TurnActive, "precondition");
+        }
+
+        [Test]
+        public void CliInitiatedTurn_ToolUseWhileIdle_OpensATurn_AndItsResultClosesIt()
+        {
+            CompleteOneTurn();
+            int opened = 0;
+            int completed = 0;
+            AgentClientState stateAtOpen = AgentClientState.NotStarted;
+            _client.TurnOpenedByCli += delegate { opened++; stateAtOpen = _client.State; };
+            _client.TurnCompleted += delegate (ResultMessage r) { completed++; };
+            int turnIdBefore = _client.CurrentTurnId;
+
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl",
+                "\"type\":\"assistant\"", "\"type\":\"tool_use\""));
+            PumpAll();
+
+            Assert.AreEqual(1, opened);
+            Assert.AreEqual(AgentClientState.Streaming, stateAtOpen,
+                "subscribers must see the turn already open");
+            Assert.AreEqual(AgentClientState.ToolRunning, _client.State,
+                "the model is running a tool: never Ready (Idle)");
+            Assert.IsTrue(_client.TurnActive);
+            Assert.Greater(_client.CurrentTurnId, turnIdBefore);
+
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl", "\"type\":\"tool_result\""));
+            PumpAll();
+            Assert.AreEqual(AgentClientState.Streaming, _client.State);
+
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl",
+                "\"type\":\"result\"", "\"result\":\"DONE\""));
+            PumpAll();
+
+            Assert.AreEqual(AgentClientState.Ready, _client.State);
+            Assert.IsFalse(_client.TurnActive);
+            Assert.AreEqual(1, completed);
+            Assert.AreEqual(1, opened, "one turn, opened once");
+        }
+
+        [Test]
+        public void CliInitiatedTurn_StreamEventWhileIdle_OpensATurn_AndDeliversTheDelta()
+        {
+            CompleteOneTurn();
+            var deltas = new List<string>();
+            _client.TextDelta += deltas.Add;
+
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl", "\"text_delta\",\"text\":\"I\""));
+            PumpAll();
+
+            Assert.AreEqual(AgentClientState.Streaming, _client.State);
+            Assert.IsTrue(_client.TurnActive);
+            Assert.AreEqual(1, deltas.Count);
+        }
+
+        [Test]
+        public void CliInitiatedTurn_CanBeInterrupted()
+        {
+            CompleteOneTurn();
+            _fake.ScriptLine(FixtureLine("success_bidi_inbound.jsonl", "\"text_delta\",\"text\":\"I\""));
+            PumpAll();
+
+            _client.Interrupt();
+
+            string last = _fake.WrittenLines[_fake.WrittenLines.Count - 1];
+            Assert.IsTrue(Contains(last, "\"subtype\":\"interrupt\""),
+                "Stop must work on a turn the panel did not start");
+        }
+
+        [Test]
+        public void SubagentLineWhileIdle_DoesNotOpenATurn()
+        {
+            // A background agent keeps working after its parent's turn
+            // ended. Its lines carry parent_tool_use_id and no result
+            // follows them: counting them as a turn would read busy until
+            // the silence backstop.
+            CompleteOneTurn();
+            int opened = 0;
+            _client.TurnOpenedByCli += delegate { opened++; };
+
+            _fake.ScriptLine(FixtureLine("task_subagent_inbound.jsonl",
+                "\"type\":\"user\"", "\"parent_tool_use_id\":\"toolu_"));
+            _fake.ScriptLine("{\"type\":\"assistant\",\"parent_tool_use_id\":\"toolu_bg\","
+                + "\"message\":{\"model\":\"claude-haiku-4-5\",\"content\":"
+                + "[{\"type\":\"tool_use\",\"id\":\"toolu_n1\",\"name\":\"Read\",\"input\":{}}]}}");
+            PumpAll();
+
+            Assert.AreEqual(0, opened);
+            Assert.AreEqual(AgentClientState.Ready, _client.State);
+            Assert.IsFalse(_client.TurnActive);
+        }
+
+        [Test]
+        public void SyntheticAssistantLineWhileIdle_DoesNotOpenATurn()
+        {
+            // Text the CLI wrote itself (model "<synthetic>") is not the
+            // model working.
+            CompleteOneTurn();
+
+            _fake.ScriptLine("{\"type\":\"assistant\",\"message\":{\"model\":\"<synthetic>\","
+                + "\"content\":[{\"type\":\"text\",\"text\":\"No response requested.\"}]}}");
+            PumpAll();
+
+            Assert.AreEqual(AgentClientState.Ready, _client.State);
+            Assert.IsFalse(_client.TurnActive);
+        }
+
+        [Test]
+        public void TurnTracker_BeginCliTurn_OpensOnlyWhenNoTurnIsOpen()
+        {
+            var tracker = new TurnTracker();
+            Assert.IsTrue(tracker.BeginCliTurn(1.0));
+            Assert.IsTrue(tracker.TurnActive);
+            Assert.AreEqual(1, tracker.OpenTurnCount);
+            Assert.IsFalse(tracker.AwaitingAck, "nothing was sent, so no ack is owed");
+            int id = tracker.CurrentTurnId;
+
+            Assert.IsFalse(tracker.BeginCliTurn(2.0), "a turn is already open");
+            Assert.AreEqual(1, tracker.OpenTurnCount);
+            Assert.AreEqual(id, tracker.CurrentTurnId);
+
+            tracker.EndTurn();
+            Assert.IsFalse(tracker.TurnActive);
+        }
+
+        // ------------------------------------------------------------------
         // TurnTracker / PendingRequestMap units (pure logic, no fixtures)
         // ------------------------------------------------------------------
 

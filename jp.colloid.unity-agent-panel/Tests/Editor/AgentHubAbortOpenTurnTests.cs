@@ -35,6 +35,8 @@ namespace Colloid.AgentPanel.Tests
             // event set (see that seam's doc comment) -- the stall tests
             // below exercise AgentHub.OnTurnStalled, so opt in explicitly.
             AgentHub.WireTurnStalledForTests(_client);
+            // Same for TurnOpenedByCli (the CLI-initiated turn tests below).
+            AgentHub.WireTurnOpenedByCliForTests(_client);
             AgentHub.SetClientForTests(_client);
             SessionStateBridge.AutoContinueTurnIsContinuation = false;
         }
@@ -147,6 +149,51 @@ namespace Colloid.AgentPanel.Tests
             Assert.IsFalse(UapTurnScope.IsActive,
                 "the ORIGINAL HUB-1 symptom: a stalled turn left AssetDatabase"
                 + " auto-refresh disallowed for the rest of the session");
+        }
+
+        // -- Wired: a turn the CLI starts by itself holds the scope too -------
+        // (design note 2026-11-29-cli-initiated-turn-status.md)
+
+        private const string TopLevelToolUseLine =
+            "{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5\",\"content\":"
+            + "[{\"type\":\"tool_use\",\"id\":\"toolu_self1\",\"name\":\"Read\",\"input\":{}}]}}";
+
+        private const string SuccessResultLine =
+            "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"ok\"}";
+
+        [Test]
+        public void CliInitiatedTurn_OpensTheTurnScope_AndItsResultClosesIt()
+        {
+            StartReadyClient();
+            Assert.IsFalse(UapTurnScope.IsActive, "precondition");
+
+            _fake.ScriptLine(TopLevelToolUseLine);
+            PumpAll();
+
+            Assert.IsTrue(_client.TurnActive);
+            Assert.IsTrue(UapTurnScope.IsActive,
+                "a turn the model runs after a task notification gets the same"
+                + " Undo group / batched refresh as one the panel started");
+
+            _fake.ScriptLine(SuccessResultLine);
+            PumpAll();
+
+            Assert.IsFalse(_client.TurnActive);
+            Assert.IsFalse(UapTurnScope.IsActive);
+        }
+
+        [Test]
+        public void StalledCliInitiatedTurn_ReleasesTheTurnScope()
+        {
+            StartReadyClient();
+            _fake.ScriptLine(TopLevelToolUseLine);
+            PumpAll();
+            Assert.IsTrue(UapTurnScope.IsActive, "precondition");
+
+            ForceStall();
+
+            Assert.IsFalse(_client.TurnActive);
+            Assert.IsFalse(UapTurnScope.IsActive);
         }
 
         [Test]
