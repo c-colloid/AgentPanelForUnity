@@ -30,12 +30,13 @@ Instead of confirming every call on a card, you can auto-approve up to a certain
 
 | Level | What is approved automatically |
 |---|---|
-| **"Ask every time"** (default) | Nothing. Everything is confirmed on a card |
-| **"Read-only Unity ops"** | Read-type tools (file reads, searches, Unity inspect tools) |
+| **"Ask every time"** | Nothing. Everything is confirmed on a card |
+| **"Read-only Unity ops"** (default) | `uap_*` Unity operations that do not change anything (inspect, search, screenshots and so on) |
 | **"Undoable Unity ops"** | The above, plus Unity operations that Undo can revert |
 | **"All Unity ops"** | The above, plus every `uap_*` Unity operation. A confirmation dialog appears when you switch to it |
 | **"All tools (Bash, edits, MCP)"** | Everything, including Bash, file edits and other MCP servers. Only questions from the agent still wait for you. A confirmation appears when you switch to it |
 
+- Levels below "All tools" cover only the panel's own `uap_*` Unity operations. Bash, file edits and other MCP servers still show a card at those levels.
 - At every level, automatic denial by the script validation gate and the `confirm` gate for irreversible operations still apply first.
 - If a turn ends with operations that cannot be undone, a warning note appears.
 - "Skip ALL permission checks (dangerous)" under Settings > Agent > Danger zone turns off the CLI's own confirmations entirely. You normally do not need it.

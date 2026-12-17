@@ -7,7 +7,7 @@ The context bar lists the information you can currently pass to the agent as chi
 | Chip | Source | Behavior |
 |---|---|---|
 | Selected objects | What is selected in the Hierarchy / Project | Shown automatically. Click to include or exclude it from what is sent |
-| Console errors | Errors in the Console | Shown automatically. Click to turn one into a "fix this" request. Dismissing with × ignores that error permanently (undo under Settings > Panel > Console errors) |
+| Console errors | Errors in the Console | Shown automatically. Click to turn one into a "fix this" request. × hides them for now only (they reappear on a new error or after a reload). To ignore them permanently, choose "Ignore these errors from now on" in the menu (undo under Settings > Panel > Console errors) |
 | Dropped assets/objects | Drag and drop from Project / Hierarchy onto the panel | Included in the conversation as attachment chips |
 | Images | The **+** menu next to the input box | "Image file...", "Scene view", "Game view", "Scene view (as displayed)", "Paste image from clipboard". You can also attach PNG/JPEG files by dropping them onto the panel |
 

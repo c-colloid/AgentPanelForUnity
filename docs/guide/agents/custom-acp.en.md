@@ -78,4 +78,4 @@ If it does not work, start the CLI normally in a terminal and complete the sign-
 
 ---
 
-[← Signing in to Gemini CLI](gemini-cli.en.md) · [User guide contents](../../USER-GUIDE.en.md) · [Layout and chat →](../chat.en.md)
+[← Setting up Gemini CLI](gemini-cli.en.md) · [User guide contents](../../USER-GUIDE.en.md) · [Layout and chat →](../chat.en.md)

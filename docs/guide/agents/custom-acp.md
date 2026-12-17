@@ -49,7 +49,7 @@ OpenCode は無料モデルが同梱されているので、サインインせ�
 
 ![OpenCode に Assets フォルダについて聞いたところ。思考、Read ツールのカード、回答が並ぶ](../../images/guide/agents/opencode-03-reply.png)
 
-表の CLI は 2026-10-07 時点の版で実際に接続を確認したものです(確認内容は `docs/design-notes/2026-10-07-acp-other-agents.md`)。版が上がると起動フラグが変わることがあります(Qwen Code は `--experimental-acp` から `--acp` になりました)。
+表の CLI は 2026-10-07 時点のバージョンで実際に接続を確認したものです(確認内容は `docs/design-notes/2026-10-07-acp-other-agents.md`)。バージョンが上がると起動フラグが変わることがあります(Qwen Code は `--experimental-acp` から `--acp` になりました)。
 
 - **権限モード**: ヘッダーの権限モードは、エージェントが同じ意味のモードを持つときだけ切り替わります(Goose: default→approve、acceptEdits→auto。OpenCode: plan のみ)。対応するモードが無いときは「no session mode matching」というエラーが出て、エージェント側の既定のままになります。
 - **モデル**: モデル一覧を返すエージェント(OpenCode、Goose など)はヘッダーのモデルピッカーに出ます。
@@ -64,7 +64,7 @@ OpenCode は無料モデルが同梱されているので、サインインせ�
 
 ![GitHub Copilot CLI: 「run `copilot login` once」](../../images/guide/agents/copilot-01-terminal-signin.png)
 
-ACP 経由のサインインに対応していない CLI(Auggie)は、エージェント自身のメッセージ(`auggie login` を実行するよう促す文)がそのまま出ます。
+ACP 経由のサインインに対応していない CLI(Auggie)では、エージェント自身のメッセージ(`auggie login` を実行するよう促す文)がそのまま出ます。
 
 ![Auggie: 「Please run `auggie login` from your terminal」を含むエラー](../../images/guide/agents/auggie-01-login-required.png)
 

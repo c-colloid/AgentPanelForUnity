@@ -14,13 +14,13 @@ Besides the default **Claude Code**, the panel can switch to any CLI that suppor
 | **Gemini CLI** | Gemini Code Assist Standard / Enterprise | `GEMINI_API_KEY` or `~/.gemini/.env` | [Setting up Gemini CLI](gemini-cli.en.md) |
 | **Other ACP-compatible CLIs** (Qwen Code, Kimi CLI and so on) | Depends on the CLI | Depends on the CLI | [Other ACP agents](custom-acp.en.md) |
 
-## Switching agents in three steps
+## How to switch (common steps)
 
 1. Under Settings > Connection > Agent, choose the agent to use in **"Agent"** (up to v0.55.1 this was under Settings > CLI). The chosen agent is used from the next connection.
 2. If the CLI is not installed, press **"Install"** on the same card (anything installed through npm needs Node.js; the command that will run is shown before you press).
 3. If sign-in is needed, press **"Log in"** (Claude Code) or **"Sign in"** (others) and authenticate in the browser. When it finishes the panel reconnects, and the card shows the method actually used.
 
-The card is in one of these 4 states. The status pill at the right end of the heading ("Signed in" and so on) shows it too.
+The card is in one of these four states. The status pill at the right end of the heading ("Signed in" and so on) shows it too.
 
 | State | What the card shows | What you can do |
 |---|---|---|
@@ -29,16 +29,14 @@ The card is in one of these 4 states. The status pill at the right end of the he
 | Connecting | "Connecting to ..." | Wait |
 | Connected | "Connected to ..." and the sign-in method used | "Switch account" |
 
-## Common notes
-
-### About API keys
+## About API keys
 
 - The panel does not store API keys. Put them in an OS environment variable or in each CLI's own settings file.
 - OS environment variables take effect only after you restart the editor (and Unity Hub too, if you launch from Unity Hub).
 
-### Differences between agents
+## Differences between agents
 
-Permission cards, chips and attachments, Unity tools, the script validation gate, thinking blocks, the history browser, in-panel login and the subagent model settings work the same with every agent. There are five differences.
+Permission cards, chips and attachments, Unity tools, the script validation gate, thinking blocks, the history browser, in-panel login and the subagent model settings work the same with every agent. The differences are the following five.
 
 - **History**: the panel itself saves ACP agent conversations under `UserSettings/AgentPanel/Sessions/`, and they appear in the same list as Claude Code sessions (labeled with the agent name). An agent that does not support `session/load` starts a new session on resume and receives the earlier conversation log along with your next message (a note about this appears in the conversation).
 - **Subagent model settings**: "Force subagent model" and "Per-type overrides (advanced)" are sent as instructions at the start of a new session (they cannot be passed through environment variables or `.claude/agents` as with Claude Code). They are followed when the agent can choose subagent models.

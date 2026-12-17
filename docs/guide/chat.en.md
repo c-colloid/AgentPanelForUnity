@@ -23,6 +23,8 @@ From top to bottom the panel contains the **header** (session name / model picke
 - While Unity is compiling, messages are queued and sent after compilation finishes.
 - The **Quick** button inserts the prompt templates (quick actions) you registered in Settings. When the conversation is empty, the same quick actions appear as suggestions.
 - Markdown in responses (headings, lists, tables, code blocks) is rendered as-is. Code blocks have a copy button.
+- Text in the conversation log (responses, your own messages, thinking, notes, errors, and the input / result of tool cards) can be selected by dragging with the mouse and copied with **Ctrl+C** (Cmd+C on macOS). Double-click selects a word and triple-click selects a line. A selection stays within one paragraph (label); you cannot select across paragraphs.
+- Right-clicking a message opens a menu. **Copy** copies the selected text, and **Copy message** copies the message body as Markdown (tool cards and thinking are not included). **Ask about selection** puts the selected text at the end of the input box as a `> ` quote, so you can write your question right below it.
 - `Assets/...` paths in responses become links; clicking one highlights (pings) the asset in the Project window.
 - Claude's reasoning summary appears as a collapsible "Thinking" block (Settings > Panel > Display > "Show thinking blocks").
 

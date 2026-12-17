@@ -2,7 +2,7 @@
 
 # Agent Panel for Unity
 
-*English: [README.en.md](README.en.md)* · 📖 ドキュメントサイト: <https://agentpanel.futeikei.com/>
+*English: [README.en.md](README.en.md)* · ドキュメントサイト: <https://agentpanel.futeikei.com/>
 
 コーディングエージェントを Unity エディタの中で使うためのチャットパネルです。Claude Code を中心に、Codex・Grok Build などの ACP 対応 CLI にも切り替えられます。エディタにドッキングしたパネルから、コードを書く・ファイルを直す・シーンを操作するといった作業をエージェントに頼めます。ツールを実行する前には許可カードが出て、スクリプトの再コンパイルをまたいでも会話は続きます。
 
@@ -24,7 +24,7 @@
 
 | Claude Code | Codex | Grok Build |
 |---|---|---|
-| [![ライト追加とオブジェクト拡大](docs/images/agents/claude-common-task-with-request.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) | [![3個の Crate の配置と色分け](docs/images/agents/codex-common-task-with-request.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) | [![ライトの色・強度の調整](docs/images/agents/grok-x-search.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) |
+| [![ライト追加とオブジェクト拡大](docs/images/agents/claude-common-task-with-request.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) | [![3 個の Crate の配置と色分け](docs/images/agents/codex-common-task-with-request.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) | [![ライトの色・強度の調整](docs/images/agents/grok-x-search.png)](docs/AGENT-SHOWCASE.md#共通の使い方シーン編集と変更点の確認) |
 | ライト追加・オブジェクト拡大 | オブジェクト配置・色分け | ライトの色・強度の調整 |
 
 [使用例・切り替え方法](docs/AGENT-SHOWCASE.md) · [画像生成](docs/AGENT-SHOWCASE.md#画像生成素材を作ってシーンに適用) · [X 検索](docs/AGENT-SHOWCASE.md#x-検索調べた内容を制作に活かす)
@@ -35,13 +35,13 @@
 
 ## できること
 
-- **チャット** — 応答はストリーミング表示。スラッシュコマンドの補完、思考の要約、サブエージェントの進捗カード、質問カード(選択肢で回答)に対応。
-- **許可カード** — ファイル編集やコマンド実行の前に「許可 / このセッション中は許可 / 拒否」を選べます。自動承認の範囲は設定で段階的に広げられます。
-- **Unity の文脈を渡す** — Hierarchy / Project の選択、Console のエラー、ドラッグしたアセット、画像をワンクリックで添付。
+- **チャット** — 応答はストリーミングで表示されます。スラッシュコマンドの補完、思考の要約、サブエージェントの進捗カード、質問カード(選択肢で回答)に対応しています。
+- **許可カード** — ファイル編集やコマンド実行の前に「許可 / 常に許可 / 拒否」を選べます(拒否には理由を添えられます)。自動承認の範囲は設定で段階的に広げられます。
+- **Unity の文脈を渡す** — Hierarchy / Project の選択、Console のエラー、ドラッグしたアセット、画像をワンクリックで添付できます。
 - **Unity 操作ツール** — エージェントが C# を書かずにシーン・コンポーネント・アセットを操作し、検索やスクリーンショットも行えます。1 ターン分は Undo 1 回で戻せます。
 - **スクリプト検証ゲート** — エージェントが書いた C# はコンパイルが通ってから Assets に入ります(Windows)。
 - **ドメインリロード耐性** — 再コンパイルやエディタ再起動の後も同じセッションに自動で再接続します。
-- **履歴・モデル切替・パネル内ログイン** — 過去のセッションの復元、モデルの切替、CLI へのログインをパネル内で完結。
+- **履歴・モデル切替・パネル内ログイン** — 過去のセッションの復元、モデルの切替、CLI へのログインをパネル内で済ませられます。
 - **Claude 以外のエージェント** — Codex、Grok Build など ACP 対応の CLI にも切り替えられます。
 - **日本語 / English** — UI は OS 言語に追従し、設定で切り替えられます。
 
@@ -124,17 +124,17 @@ Git がインストールされている必要があります(無ければ [git-
 
 ## Core と Pro
 
-この README で導入するのは **Core**(`jp.colloid.unity-agent-panel`、MIT)で、単体ですべての基本機能が動きます。別売の **Agent Panel Pro**(`jp.colloid.agent-panel-pro`、[PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): 内部利用と改変は可、配布は不可)を追加すると、プレハブのオーバーライド操作、アニメーション / マテリアル編集、ライトマップベイク(Bakery 対応)、エディタ UI の自動操作、VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder などの同梱プロファイルが使えるようになります。Pro の導入は購入時に受け取るレジストリ URL と製品キーを 設定 > **Agent Panel Pro の更新** に入力するだけで、以後は Package Manager または VCC / ALCOM から更新できます(詳細は [操作ガイド](docs/guide/settings.md))。
+この README で導入するのは **Core**(`jp.colloid.unity-agent-panel`、MIT)で、単体ですべての基本機能が動きます。別売の **Agent Panel Pro**(`jp.colloid.agent-panel-pro`、[PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): 内部利用と改変は可、配布は不可)を追加すると、プレハブのオーバーライド操作、アニメーション / マテリアル編集、ライトマップベイク(Bakery 対応)、エディタ UI の自動操作、VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder などの同梱プロファイルが使えるようになります。Pro は購入時に受け取るレジストリ URL と製品キーを 設定 > 接続 > **Agent Panel Pro の更新** に入力するだけで導入でき、以後は Package Manager または VCC / ALCOM から更新できます(詳細は [設定画面リファレンス](docs/guide/settings.md))。
 
-### モデリング比較（Core / Pro）
+### モデリング比較(Core / Pro)
 
 同じランタンを、同じ指示で作成した比較です。
 
-![ランタン Core版とPro版の比較](docs/images/lantern-core-vs-pro.png)
+![ランタン Core 版と Pro 版の比較](docs/images/lantern-core-vs-pro.png)
 
-Core版でも、プリミティブを組み合わせたランタンの形は作れます。取っ手の継ぎ目や円柱の角が見え、炎も単色の楕円です。形状確認用のプロトタイプとしては十分ですが、ゲームのシーンにそのまま配置すると、質感の面で浮いてしまいます。
+Core 版でもプリミティブを組み合わせたランタンの形は作れます。取っ手の継ぎ目や円柱の角が見え、炎も単色の楕円です。形状確認用のプロトタイプとしては十分ですが、ゲームのシーンにそのまま配置すると、質感の面で浮いてしまいます。
 
-Pro版では、屋根や取っ手の曲面が滑らかになり、金属の錆びた質感や、発光する炎も表現できます。完成したランタンは1つのオブジェクトにまとまるため、シーンへの配置や、後からの形状修正も容易です。そのまま使用できる製品品質のプロップに仕上がります。
+Pro 版では、屋根や取っ手の曲面が滑らかになり、金属の錆びた質感や、発光する炎も表現できます。完成したランタンは 1 つのオブジェクトにまとまるため、シーンへの配置や、後からの形状修正も容易です。そのまま使用できる製品品質のプロップに仕上がります。
 
 ## ドキュメント
 

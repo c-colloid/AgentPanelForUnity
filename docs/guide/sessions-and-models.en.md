@@ -7,7 +7,8 @@ On this page: [Sessions and history](#sessions-and-history) / [Choosing a model]
 ## Sessions and history
 
 - **New session**: the **+** in the header. The current session stays in the history. Sending `/clear` from the input box does the same.
-![History browser. A list grouped by date](../images/guide/09-history.png)
+
+  ![History browser. A list grouped by date](../images/guide/09-history.png)
 
 - **Open history**: "History" in the header. It lists the sessions of this project (sessions saved by Claude Code and ACP agent sessions saved by the panel; the latter have the agent name at the end of the row). If you open a session of another agent, the current agent carries the conversation log over into a new session without switching to that agent.
   - The search box at the top searches titles and contents.

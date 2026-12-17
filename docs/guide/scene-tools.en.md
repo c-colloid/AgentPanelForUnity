@@ -6,16 +6,24 @@ There are three tools for telling the agent "here". The agent places **markers**
 
 ## Markers from the agent
 
-When it wants to point at a position, the agent places numbered markers in the Scene view: spheres, arrows, wire boxes, polylines, labels and so on (`uap_marker_add` / `uap_marker_list` / `uap_marker_clear`). Markers are display-only and are not saved in the scene. The × on the "{N} scene markers" chip in the context bar clears them all at once.
+When it wants to point at a position, the agent places numbered markers in the Scene view: spheres, arrows, wire boxes, polylines, labels and so on (`uap_marker_add` / `uap_marker_list` / `uap_marker_clear`). Markers are display-only and are not saved in the scene. The × on the "{N} scene markers" chip in the context bar clears them all at once. To hide them temporarily without clearing them, use the eye button on the same chip or the "Show" toggle on the Agent Tools toolbar (see below).
 
 ## The Agent Tools toolbar
 
-A toolbar named "Agent Tools" appears at the bottom right of the Scene view. From the left it has three toggles: Pin, Sketch on a plane and Sketch on mesh surfaces. Only one is lit at a time (choosing one releases the other, because both want the same left click). The "Pin" button and the "Sketch" menu in the context bar drive the same state, so it does not matter which one you start from.
+A toolbar named "Agent Tools" appears at the bottom right of the Scene view. From the left it has three mode toggles (Pin, Sketch on a plane and Sketch on mesh surfaces), and a "Show" toggle at the right end. Only one mode is lit at a time (choosing one releases the other, because both want the same left click). The "Pin" button and the "Sketch" menu in the context bar drive the same state, so it does not matter which one you start from.
 
 ![Agent Tools toolbar at the bottom right of the Scene view: three toggles for pin, sketch on a plane and sketch on a surface](../images/guide/13-agent-tools-toolbar.png)
 
 - Like other overlays, you can drag the header to move it anywhere. You can also hide it from the overlay menu at the top right of the Scene view (⋮ > Overlays, or the `` ` `` key). The panel-side buttons still work when it is hidden.
 - **Esc** leaves any mode.
+
+### The "Show" toggle (hide without clearing)
+
+The eye toggle at the right end works like the **Gizmos** button in the Scene view: it **hides** what the agent displays (markers, pins, sketches and Agent Panel Pro's Model state labels) **without clearing it**. Press it again and everything comes back as it was.
+
+- While hidden, markers and pins stay as they are, and the context bar chip reads "{N} scene markers (hidden)". The eye button on the chip does the same switch.
+- The agent is told "hidden" in the replies of `uap_marker_add` / `uap_marker_list`, and the markers do not appear in `uap_editor_screenshot`.
+- The setting is a per-user preference for all of Unity (EditorPrefs), so it stays hidden after you restart the editor. If markers do not appear, check that this toggle has not been switched off.
 
 ## Pins
 

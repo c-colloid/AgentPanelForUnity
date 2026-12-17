@@ -11,7 +11,7 @@
 | | Claude Code | Codex | Grok Build |
 |---|---|---|---|
 | 操作例 | ライト追加・サイズ変更 | 配置・色分け | ライトの色・強度の調整 |
-| 画面（クリックで拡大） | [![Claude Code への依頼と結果。Player に暖色の PointLight を追加し、Crate を 1.5 倍に拡大](images/agents/claude-common-task-with-request.png)](images/agents/claude-common-task-with-request.png) | [![Codex への依頼と結果。3 個の Crate を円形に配置し、赤・緑・青に色分け](images/agents/codex-common-task-with-request.png)](images/agents/codex-common-task-with-request.png) | [![Grok Build で Directional Light と Player の PointLight の色・強度を調整した結果](images/agents/grok-x-search.png)](images/agents/grok-x-search.png) |
+| 画面(クリックで拡大) | [![Claude Code への依頼と結果。Player に暖色の PointLight を追加し、Crate を 1.5 倍に拡大](images/agents/claude-common-task-with-request.png)](images/agents/claude-common-task-with-request.png) | [![Codex への依頼と結果。3 個の Crate を円形に配置し、赤・緑・青に色分け](images/agents/codex-common-task-with-request.png)](images/agents/codex-common-task-with-request.png) | [![Grok Build で Directional Light と Player の PointLight の色・強度を調整した結果](images/agents/grok-x-search.png)](images/agents/grok-x-search.png) |
 
 ## 画像生成・検索の使用例
 
@@ -21,7 +21,7 @@
 
 #### Codex
 
-[![Codex に木箱テクスチャの生成と適用を依頼し、生成画像と3つの木箱への適用結果を表示](images/agents/codex-imagegen-texture-with-request.png)](images/agents/codex-imagegen-texture-with-request.png)
+[![Codex に木箱テクスチャの生成と適用を依頼し、生成画像と3 つの木箱への適用結果を表示](images/agents/codex-imagegen-texture-with-request.png)](images/agents/codex-imagegen-texture-with-request.png)
 
 #### Grok Build
 
@@ -35,7 +35,7 @@ Grok Build に X で調べたい内容と編集したい箇所を指定すると
 
 ## エージェントを切り替えるには
 
-1. **設定 > エージェント** を開き、使いたいエージェントを選択します。
+1. **設定 > 接続 > エージェント** を開き、使いたいエージェントを選択します。
 2. CLI が未導入なら、同じカードの **インストール** から導入します。
 3. 必要に応じて **サインイン** を済ませ、接続を確認して依頼を送ります。
 
@@ -47,4 +47,4 @@ Grok Build に X で調べたい内容と編集したい箇所を指定すると
 
 ## その他の対応エージェント
 
-Gemini CLI や、Qwen Code・Kimi CLI などの ACP 対応 CLI も接続できます。Gemini CLI の利用条件と、その他の CLI の手動設定は [操作ガイド](guide/agents/README.md)を確認してください。
+Gemini CLI や、Qwen Code・Kimi CLI などの ACP 対応 CLI も接続できます。Gemini CLI の利用条件と、その他の CLI の手動設定は [エージェントの導入とサインイン](guide/agents/README.md) を確認してください。

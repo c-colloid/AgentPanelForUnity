@@ -60,4 +60,4 @@ Set the OS environment variable `XAI_API_KEY` and restart the editor (and Unity 
 
 ---
 
-[← Signing in to Codex](codex.en.md) · [User guide contents](../../USER-GUIDE.en.md) · [Signing in to Gemini CLI →](gemini-cli.en.md)
+[← Signing in to Codex](codex.en.md) · [User guide contents](../../USER-GUIDE.en.md) · [Setting up Gemini CLI →](gemini-cli.en.md)

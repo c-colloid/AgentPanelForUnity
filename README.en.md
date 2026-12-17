@@ -25,7 +25,7 @@ A chat panel that puts a coding agent inside the Unity Editor. Claude Code is th
 | Claude Code | Codex | Grok Build |
 |---|---|---|
 | [![Adding a light and resizing an object](docs/images/agents/claude-common-task-with-request.png)](docs/AGENT-SHOWCASE.en.md#shared-workflow-edit-and-review-a-scene) | [![Arranging and coloring three crates](docs/images/agents/codex-common-task-with-request.png)](docs/AGENT-SHOWCASE.en.md#shared-workflow-edit-and-review-a-scene) | [![Adjusting light colors and intensity](docs/images/agents/grok-x-search.png)](docs/AGENT-SHOWCASE.en.md#shared-workflow-edit-and-review-a-scene) |
-| Add lights and resize objects | Arrange and color objects | Adjust scene lighting |
+| Add a light and resize an object | Arrange and color objects | Adjust light color and intensity |
 
 [Examples and switching agents](docs/AGENT-SHOWCASE.en.md) · [Image generation](docs/AGENT-SHOWCASE.en.md#image-generation-create-and-apply-materials) · [X search](docs/AGENT-SHOWCASE.en.md#x-search-bring-research-into-your-scene)
 
@@ -36,7 +36,7 @@ A chat panel that puts a coding agent inside the Unity Editor. Claude Code is th
 ## What it does
 
 - **Chat** — streamed replies, slash-command completion, thinking summaries, subagent progress cards and question cards you answer by clicking.
-- **Permission cards** — allow once, allow for the session, or deny with a reason before a file edit or command runs. Auto-approval can be widened step by step in Settings.
+- **Permission cards** — choose Allow, Always or Deny (with an optional reason) before a file edit or command runs. Auto-approval can be widened step by step in Settings.
 - **Unity context** — attach the Hierarchy / Project selection, Console errors, dragged assets and images with one click.
 - **Unity tools** — the agent edits scenes, components and assets, searches and takes screenshots without writing C#. One turn undoes with a single Undo.
 - **Script verification gate** — C# written by the agent reaches Assets only after it compiles (Windows).
@@ -118,13 +118,13 @@ Every finished piece of work ships as a beta, `X.Y.Z-beta.N`; a stable release b
 
 1. Open **Window > Agent Panel**.
 2. If the CLI is missing or you are not logged in, follow the card in the panel to install and log in.
-3. Once the status bar says idle, send a message.
+3. Once the status bar says "Idle", send a message.
 
 ![Window menu with the Agent Panel entry](docs/images/install/upm-window-menu.png)
 
 ## Core and Pro
 
-This README installs **Core** (`jp.colloid.unity-agent-panel`, MIT), which works on its own. The separately sold **Agent Panel Pro** (`jp.colloid.agent-panel-pro`, [PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): internal use and modification allowed, no distribution) adds prefab override tools, animation / material editing, lightmap baking (with Bakery support), editor UI automation and bundled profiles for VRChat SDK3 (Base, Avatars and Worlds) / Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder and others. To install Pro, enter the registry URL and product key you receive at purchase under Settings > **Agent Panel Pro updates**; updates then come through Package Manager or VCC / ALCOM (see the [user guide](docs/guide/settings.en.md)).
+This README installs **Core** (`jp.colloid.unity-agent-panel`, MIT), which works on its own. The separately sold **Agent Panel Pro** (`jp.colloid.agent-panel-pro`, [PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): internal use and modification allowed, no distribution) adds prefab override tools, animation / material editing, lightmap baking (with Bakery support), editor UI automation and bundled profiles for VRChat SDK3 (Base, Avatars and Worlds) / Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder and others. To install Pro, enter the registry URL and product key you receive at purchase under Settings > Connection > **Agent Panel Pro updates**; updates then come through Package Manager or VCC / ALCOM (see the [settings reference](docs/guide/settings.en.md)).
 
 ### Modeling comparison (Core / Pro)
 

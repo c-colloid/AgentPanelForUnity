@@ -12,7 +12,7 @@ Choose **Window > Agent Panel** from the menu. The panel can be docked like any 
 
 ## 2. Choose an agent
 
-The default is **Claude Code**. To use Codex, Grok Build or another agent, pick it under Settings (the ⚙ in the header) > Connect > "Agent".
+The default is **Claude Code**. To use Codex, Grok Build or another agent, pick it under Settings (the ⚙ in the header) > Connection > "Agent".
 
 | Agent | Sign in with | Steps |
 |---|---|---|
@@ -29,7 +29,7 @@ Differences between agents (history, subagent handling and so on) are summarized
 On first run the panel shows a setup card that matches your state. Use its buttons to install the CLI and sign in. Screenshot-based steps for each agent are behind the links in the table above.
 
 - **CLI not found**: use "Install" on the card to install the CLI (the command that will run is shown before you press it), or install it yourself and press "Re-detect".
-- **Not signed in**: pressing "Log in" opens the Agent card in Settings and starts the browser authentication flow.
+- **Not signed in**: pressing "Log in" (Claude Code) or "Sign in" (other agents) opens the Agent card in Settings and starts the browser authentication flow.
 
 ![Setup card shown when the CLI is not found](../images/guide/01-cli-missing.png)
 

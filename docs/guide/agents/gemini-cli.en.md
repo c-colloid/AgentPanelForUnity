@@ -1,4 +1,4 @@
-# Signing in to Gemini CLI
+# Setting up Gemini CLI
 
 [User guide](../../USER-GUIDE.en.md) > [Agents: installing and signing in](README.en.md) > Gemini CLI
 

@@ -7,6 +7,8 @@
 | Input box | Enter | Send (can be changed to Ctrl+Enter in Settings) |
 | Input box | Shift+Enter | New line |
 | Input box | Esc | Stop the running turn |
+| Conversation log (text selected) | Ctrl+C / Cmd+C | Copy the selected text |
+| Conversation log | Right click | Copy / Copy message / Ask about selection |
 | Slash suggestions | ↑ / ↓ / Tab / Enter / Esc | Select / complete / send / close |
 | Permission card (when focused) | Y / N | Allow / deny |
 | Scene view (placing a pin) | Left click / Shift+click / Esc | Place / place repeatedly / cancel |

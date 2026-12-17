@@ -41,7 +41,7 @@ xAI の Grok Build を、ACP モード(`grok agent stdio`)で使います。Supe
 
    ![サインイン中のカード。accounts.x.ai のデバイス認証 URL と「Waiting for authorization...」](../../images/guide/agents/grok-07-login-url.png)
 
-3. ブラウザで xAI(X)アカウントにログインし、**ブラウザに表示されたコードが URL の `user_code` と同じか確認してから** 承認します。自分で始めたサインインでないコードは承認しないでください。
+3. ブラウザで xAI(X)アカウントにログインし、**ブラウザに表示されたコードが URL の `user_code` と同じか確認してから** 承認します。自分が始めたサインインのコードでなければ承認しないでください。
 4. CLI の出力が「Waiting for authorization...」から進み、`grok login` が終わるとパネルが再接続して「Grok Build に接続済み。」になります。
 
 Grok Build のサインインはデバイス認証なので、ブラウザは別のパソコンやスマートフォンでもかまいません。

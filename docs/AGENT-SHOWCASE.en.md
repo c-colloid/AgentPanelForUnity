@@ -35,7 +35,7 @@ Tell Grok Build what to research on X and which parts of the scene to edit. It c
 
 ## Switch agents in Settings
 
-1. Open **Settings > Agent** and select the agent you want to use.
+1. Open **Settings > Connection > Agent** and select the agent you want to use.
 2. If its CLI is missing, use **Install** in the same card.
 3. **Sign in** when required, confirm the connection and send your request.
 
@@ -43,8 +43,8 @@ Tell Grok Build what to research on X and which parts of the scene to edit. It c
 
 ![Header model picker showing models offered by the connected agent; captured UI is in Japanese](images/guide/10-model.png)
 
-[Setup and sign-in guide (Japanese)](guide/agents/README.md) · [Model selection (Japanese)](guide/sessions-and-models.md#モデルの選択) · [Installation](../README.en.md)
+[Setup and sign-in guide](guide/agents/README.en.md) · [Model selection](guide/sessions-and-models.en.md#choosing-a-model) · [Installation](../README.en.md#installation)
 
 ## Other supported agents
 
-Gemini CLI and other ACP-capable CLIs, such as Qwen Code and Kimi CLI, can also connect. See the [user guide (Japanese)](guide/agents/README.md) for Gemini CLI access requirements and manual configuration for other CLIs.
+Gemini CLI and other ACP-capable CLIs, such as Qwen Code and Kimi CLI, can also connect. See [Agents: installing and signing in](guide/agents/README.en.md) for Gemini CLI access requirements and manual configuration for other CLIs.
