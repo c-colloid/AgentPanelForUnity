@@ -81,6 +81,13 @@ namespace Colloid.AgentPanel.UI
         /// </summary>
         private bool _swallowNextTabChar;
 
+        /// <summary>
+        /// The CLI's guess at the next prompt (design note
+        /// 2026-12-14-prompt-suggestions.md), shown in the empty field's
+        /// placeholder and taken into the field with Tab. Null = none.
+        /// </summary>
+        private string _promptSuggestion;
+
         public VisualElement Root
         {
             get { return _root; }
@@ -284,6 +291,16 @@ namespace Colloid.AgentPanel.UI
             }
             if (_slashPopupVisible && TryHandleSlashPopupKey(evt))
             {
+                return;
+            }
+            if (evt.keyCode == KeyCode.Tab && TryAcceptPromptSuggestion())
+            {
+                // The Tab character event that follows must not land in
+                // the field after the suggestion.
+                _swallowNextTabChar = true;
+                _pendingEnterAction = EnterAction.Unknown;
+                evt.StopPropagation();
+                evt.PreventDefault();
                 return;
             }
 
@@ -1298,6 +1315,8 @@ namespace Colloid.AgentPanel.UI
         {
             bool show = string.IsNullOrEmpty(_field.value) && _inputEnabled;
             _placeholder.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            bool suggesting = show && IsPromptSuggestionShown;
+            _placeholder.EnableInClassList("uap-composer-placeholder--suggestion", suggesting);
             if (show)
             {
                 if (_pendingPermissionHint)
@@ -1308,11 +1327,71 @@ namespace Colloid.AgentPanel.UI
                     _placeholder.text = L10n.S.ComposerPlaceholderPermissionPending;
                     return;
                 }
+                if (suggesting)
+                {
+                    _placeholder.text = L10n.F(L10n.S.ComposerPromptSuggestionFmt, _promptSuggestion);
+                    return;
+                }
                 PanelSettings settings = PanelStateStore.instance.Settings;
                 _placeholder.text = L10n.A(settings.ctrlEnterToSend
                     ? L10n.S.ComposerPlaceholderCtrlEnter
                     : L10n.S.ComposerPlaceholderEnter);
             }
+        }
+
+        /// <summary>
+        /// Sets (or clears, with null/empty) the suggested next prompt.
+        /// It only shows while the field is empty, no turn runs and no
+        /// permission request is waiting; Tab then puts it in the field
+        /// for the user to send or edit -- it is never sent by itself.
+        /// </summary>
+        public void SetPromptSuggestion(string suggestion)
+        {
+            string next = string.IsNullOrEmpty(suggestion) ? null : suggestion;
+            if (next == _promptSuggestion)
+            {
+                return;
+            }
+            _promptSuggestion = next;
+            UpdatePlaceholder();
+        }
+
+        private bool IsPromptSuggestionShown
+        {
+            get
+            {
+                return _promptSuggestion != null && _inputEnabled && !_turnActive
+                    && !_pendingPermissionHint && string.IsNullOrEmpty(_field.value);
+            }
+        }
+
+        /// <summary>Tab on the empty field: the shown suggestion becomes the field's text, caret at the end.</summary>
+        private bool TryAcceptPromptSuggestion()
+        {
+            if (!IsPromptSuggestionShown)
+            {
+                return false;
+            }
+            string text = _promptSuggestion;
+            SetFieldText(text);
+            if (_field.panel != null)
+            {
+                _field.SelectRange(text.Length, text.Length);
+            }
+            FocusField();
+            return true;
+        }
+
+        /// <summary>Test seam: the suggestion the placeholder is showing, or null.</summary>
+        internal string ShownPromptSuggestionForTests
+        {
+            get { return IsPromptSuggestionShown ? _promptSuggestion : null; }
+        }
+
+        /// <summary>Test seam: what Tab on the field does with a shown suggestion.</summary>
+        internal bool AcceptPromptSuggestionForTests()
+        {
+            return TryAcceptPromptSuggestion();
         }
 
         /// <summary>

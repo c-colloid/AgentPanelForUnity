@@ -93,6 +93,63 @@ namespace Colloid.AgentPanel.Core.Protocol
                 .Set("subtype", "initialize"));
         }
 
+        /// <summary>
+        /// Handshake that also registers one PreToolUse hook answered over
+        /// this same pipe (design note 2026-11-23-request-checkpoints.md
+        /// section 2): for every tool matching <paramref name="hookMatcher"/>
+        /// the CLI sends a "hook_callback" control_request BEFORE running
+        /// the tool and waits for <see cref="HookCallbackContinue"/>.
+        /// Measured against CLI 2.1.330: it fires in every permission mode,
+        /// acceptEdits included (where can_use_tool does not). A null or
+        /// empty matcher gives the plain handshake.
+        /// </summary>
+        public static string Initialize(string requestId, string hookMatcher, string hookCallbackId)
+        {
+            return Initialize(requestId, hookMatcher, hookCallbackId, false);
+        }
+
+        /// <summary>
+        /// As the 3-argument overload; <paramref name="promptSuggestions"/>
+        /// true also asks the CLI for a predicted next prompt after each
+        /// turn (a "prompt_suggestion" line, design note
+        /// 2026-12-14-prompt-suggestions.md). Measured against CLI 2.1.346:
+        /// the initialize option alone turns it on, no command-line flag
+        /// needed -- and an older CLI ignores an initialize field it does
+        /// not know, where an unknown flag would stop it from starting.
+        /// False leaves the request byte-identical to before.
+        /// </summary>
+        public static string Initialize(string requestId, string hookMatcher, string hookCallbackId,
+            bool promptSuggestions)
+        {
+            JsonNode request = JsonNode.NewObject().Set("subtype", "initialize");
+            if (!string.IsNullOrEmpty(hookMatcher))
+            {
+                RequireNonEmpty(hookCallbackId, "hookCallbackId");
+                request.Set("hooks", JsonNode.NewObject()
+                    .Set("PreToolUse", JsonNode.NewArray()
+                        .Add(JsonNode.NewObject()
+                            .Set("matcher", hookMatcher)
+                            .Set("hookCallbackIds", JsonNode.NewArray().Add(hookCallbackId)))));
+            }
+            if (promptSuggestions)
+            {
+                request.Set("promptSuggestions", true);
+            }
+            return ControlRequest(requestId, request);
+        }
+
+        /// <summary>
+        /// Answers a "hook_callback" control_request with an empty hook
+        /// result: no decision, the tool proceeds through its normal
+        /// permission path. The CLI does not run the tool until this
+        /// arrives, so every hook_callback must be answered.
+        /// </summary>
+        public static string HookCallbackContinue(string requestId)
+        {
+            RequireNonEmpty(requestId, "requestId");
+            return ControlResponse(requestId, JsonNode.NewObject());
+        }
+
         /// <summary>Interrupts the running turn (stop button).</summary>
         public static string Interrupt(string requestId)
         {

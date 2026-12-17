@@ -140,6 +140,31 @@ namespace Colloid.AgentPanel.Core.Client
             return CurrentTurnId;
         }
 
+        /// <summary>
+        /// Opens a counted turn the CLI started by itself, with no user
+        /// message from the panel behind it (design note
+        /// 2026-11-29-cli-initiated-turn-status.md): a background command
+        /// or agent finished, the CLI handed the model a task notification
+        /// and the model went back to work. Only when no turn is open --
+        /// returns false, changing nothing, otherwise. No delivery ack is
+        /// awaited because nothing was sent. The turn ends like any other:
+        /// one result, one <see cref="EndTurn"/>.
+        /// </summary>
+        public bool BeginCliTurn(double nowSeconds)
+        {
+            if (_openTurns > 0)
+            {
+                return false;
+            }
+            _lastTurnId++;
+            CurrentTurnId = _lastTurnId;
+            _openTurns = 1;
+            AwaitingAck = false;
+            InterruptRequested = false;
+            LastActivitySeconds = nowSeconds;
+            return true;
+        }
+
         /// <summary>Records the isReplay delivery ack.</summary>
         public void MarkAck()
         {
@@ -189,6 +214,24 @@ namespace Colloid.AgentPanel.Core.Client
             return TurnActive
                 && SilenceTimeoutSeconds > 0
                 && (nowSeconds - LastActivitySeconds) >= SilenceTimeoutSeconds;
+        }
+
+        /// <summary>
+        /// Puts the tracker where another instance left off, for a client
+        /// that re-attaches to a CLI still running its turn (CLI relay,
+        /// design note 2026-11-25-cli-relay.md): the same turn id, the
+        /// same number of open turns and the same interrupt fence. The
+        /// delivery ack is not awaited again -- the message was delivered
+        /// to that CLI long ago -- and the silence clock starts now.
+        /// </summary>
+        public void Restore(int turnId, int openTurns, bool interruptRequested, double nowSeconds)
+        {
+            _lastTurnId = System.Math.Max(_lastTurnId, turnId);
+            CurrentTurnId = turnId;
+            _openTurns = System.Math.Max(0, openTurns);
+            AwaitingAck = false;
+            InterruptRequested = interruptRequested && _openTurns > 0;
+            LastActivitySeconds = nowSeconds;
         }
 
         /// <summary>Resets all turn state (process restart). Turn ids keep increasing.</summary>
