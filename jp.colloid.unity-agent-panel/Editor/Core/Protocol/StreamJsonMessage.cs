@@ -27,7 +27,11 @@ namespace Colloid.AgentPanel.Core.Protocol
         StreamEvent,
         ControlRequest,
         ControlResponse,
-        Unknown
+        Unknown,
+        /// <summary>type=prompt_suggestion -- the CLI's guess at the user's
+        /// next prompt, sent after a turn's result when the handshake asked
+        /// for it (design note 2026-12-14-prompt-suggestions.md).</summary>
+        PromptSuggestion
     }
 
     /// <summary>
@@ -148,6 +152,8 @@ namespace Colloid.AgentPanel.Core.Protocol
                     return ControlRequestMessage.FromJson(node, logger);
                 case "control_response":
                     return ControlResponseMessage.FromJson(node, logger);
+                case "prompt_suggestion":
+                    return PromptSuggestionMessage.FromJson(node, logger);
                 default:
                     // Forward compatibility: unknown types are silently ignored.
                     return new UnknownMessage(InboundType.Unknown, node);
@@ -179,6 +185,39 @@ namespace Colloid.AgentPanel.Core.Protocol
             ReadCommonFields(node);
             RawType = node["type"].AsString();
             RawSubtype = node["subtype"].AsString();
+        }
+    }
+
+    /// <summary>
+    /// type=prompt_suggestion (CLI to panel), measured against CLI 2.1.346:
+    /// {"type":"prompt_suggestion","suggestion":"run it and show me the output",
+    ///  "uuid":"...","session_id":"..."} -- one line about a second after
+    /// a turn's result, only when the initialize request carried
+    /// promptSuggestions:true (or --prompt-suggestions was passed). It is
+    /// not turn content: it never opens or closes a turn. Required:
+    /// a non-empty suggestion.
+    /// </summary>
+    public sealed class PromptSuggestionMessage : StreamJsonMessage
+    {
+        public string Suggestion { get; private set; }
+
+        private PromptSuggestionMessage()
+        {
+            Type = InboundType.PromptSuggestion;
+        }
+
+        public static PromptSuggestionMessage FromJson(JsonNode node, Action<string> logger)
+        {
+            string suggestion = node["suggestion"].AsString();
+            if (string.IsNullOrEmpty(suggestion) || suggestion.Trim().Length == 0)
+            {
+                Log(logger, "Dropped prompt_suggestion: missing required field 'suggestion'.");
+                return null;
+            }
+            var msg = new PromptSuggestionMessage();
+            msg.ReadCommonFields(node);
+            msg.Suggestion = suggestion.Trim();
+            return msg;
         }
     }
 }

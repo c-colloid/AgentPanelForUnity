@@ -134,5 +134,50 @@ namespace Colloid.AgentPanel.Tests
             message.blocks.Add(new ChatMessageBlock { kind = ChatBlockKind.SystemNote, text = "n" });
             Assert.AreEqual(string.Empty, TranscriptSelection.MessageText(message));
         }
+
+        // -- Selection across labels (2026-12-14-transcript-multi-label-selection.md)
+
+        [Test]
+        public void ListItemLine_BulletGlyph_BecomesAMarkdownDash()
+        {
+            Assert.AreEqual("- first", TranscriptSelection.ListItemLine("\u2022", false, "first"));
+            Assert.AreEqual("  - inner", TranscriptSelection.ListItemLine("\u25E6", true, "inner"));
+        }
+
+        [Test]
+        public void ListItemLine_NumberedItem_KeepsItsNumber()
+        {
+            Assert.AreEqual("2. second", TranscriptSelection.ListItemLine("2.", false, "second"));
+            Assert.AreEqual("  10. tenth", TranscriptSelection.ListItemLine("10.", true, "tenth"));
+        }
+
+        [Test]
+        public void ListItemLine_NotAListItem_IsTheTextAlone()
+        {
+            Assert.AreEqual("plain", TranscriptSelection.ListItemLine(null, false, "plain"));
+        }
+
+        [Test]
+        public void JoinPieces_OnePerLine_ContinuationsGlued()
+        {
+            string joined = TranscriptSelection.JoinPieces(
+                new[] { "Intro", "- a", "- b", "long text ", "goes on" },
+                new[] { false, false, false, false, true });
+            Assert.AreEqual("Intro\n- a\n- b\nlong text goes on", joined);
+        }
+
+        [Test]
+        public void JoinPieces_PieceEndingInANewline_GetsNoBlankLine()
+        {
+            Assert.AreEqual("code\nnext",
+                TranscriptSelection.JoinPieces(new[] { "code\n", "next\n" }, null));
+        }
+
+        [Test]
+        public void ElementCount_CountsASurrogatePairOnce()
+        {
+            Assert.AreEqual(3, TranscriptSelection.ElementCount("a\U0001F600b"));
+            Assert.AreEqual(0, TranscriptSelection.ElementCount(null));
+        }
     }
 }

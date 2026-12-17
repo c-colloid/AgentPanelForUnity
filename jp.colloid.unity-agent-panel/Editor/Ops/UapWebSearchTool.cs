@@ -103,7 +103,7 @@ namespace Colloid.AgentPanel.Ops
             if (!config.HasKey)
             {
                 throw new InvalidOperationException("No web search API key is configured. Ask the user to pick a provider"
-                    + " (Brave Search API or Tavily) and paste its key under Settings > Unity operations (UapOps) > Web fetch;"
+                    + " (Brave Search API or Tavily) and paste its key under Settings > Unity operations > Web fetch;"
                     + " until then, use your own web search if you have one and uap_web_fetch to open URLs.");
             }
             UapWebSearchRequest request = UapWebSearchProviders.BuildRequest(config, query, count);

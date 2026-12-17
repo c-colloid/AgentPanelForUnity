@@ -305,6 +305,7 @@ namespace Colloid.AgentPanel.UI
             _contextBar.Refresh(chatVisible);
             _composer.SetPendingPermissionHint(chatVisible && AgentHub.PendingPermission != null);
             _composer.Refresh(client, chatVisible);
+            _composer.SetPromptSuggestion(chatVisible ? AgentHub.PromptSuggestion : null);
         }
 
         /// <summary>
