@@ -126,16 +126,6 @@ Git がインストールされている必要があります(無ければ [git-
 
 この README で導入するのは **Core**(`jp.colloid.unity-agent-panel`、MIT)で、単体ですべての基本機能が動きます。別売の **Agent Panel Pro**(`jp.colloid.agent-panel-pro`、[PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): 内部利用と改変は可、配布は不可)を追加すると、プレハブのオーバーライド操作、アニメーション / マテリアル編集、ライトマップベイク(Bakery 対応)、エディタ UI の自動操作、VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder などの同梱プロファイルが使えるようになります。Pro の導入は購入時に受け取るレジストリ URL と製品キーを 設定 > **Agent Panel Pro の更新** に入力するだけで、以後は Package Manager または VCC / ALCOM から更新できます(詳細は [操作ガイド](docs/guide/settings.md))。
 
-### モデリング比較（Core / Pro）
-
-同じランタンを、同じ指示で作成した比較です。
-
-![ランタン Core版とPro版の比較](docs/images/lantern-core-vs-pro.png)
-
-Core版でも、プリミティブを組み合わせたランタンの形は作れます。取っ手の継ぎ目や円柱の角が見え、炎も単色の楕円です。形状確認用のプロトタイプとしては十分ですが、ゲームのシーンにそのまま配置すると、質感の面で浮いてしまいます。
-
-Pro版では、屋根や取っ手の曲面が滑らかになり、金属の錆びた質感や、発光する炎も表現できます。完成したランタンは1つのオブジェクトにまとまるため、シーンへの配置や、後からの形状修正も容易です。そのまま使用できる製品品質のプロップに仕上がります。
-
 ## ドキュメント
 
 - [ドキュメントサイト](https://agentpanel.futeikei.com/) — 操作ガイド・使用例・変更履歴を検索付きで読めるサイト(内容は以下の Markdown と同じ)

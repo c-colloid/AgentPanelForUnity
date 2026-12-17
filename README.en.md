@@ -126,16 +126,6 @@ Every finished piece of work ships as a beta, `X.Y.Z-beta.N`; a stable release b
 
 This README installs **Core** (`jp.colloid.unity-agent-panel`, MIT), which works on its own. The separately sold **Agent Panel Pro** (`jp.colloid.agent-panel-pro`, [PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): internal use and modification allowed, no distribution) adds prefab override tools, animation / material editing, lightmap baking (with Bakery support), editor UI automation and bundled profiles for VRChat SDK3 (Base, Avatars and Worlds) / Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder and others. To install Pro, enter the registry URL and product key you receive at purchase under Settings > **Agent Panel Pro updates**; updates then come through Package Manager or VCC / ALCOM (see the [user guide](docs/guide/settings.en.md)).
 
-### Modeling comparison (Core / Pro)
-
-Both lanterns were made from the same instruction.
-
-![Lantern modeling comparison, Core and Pro](docs/images/lantern-core-vs-pro.en.png)
-
-Core can build the shape of a lantern out of primitives. The seams on the handle and the corners of the cylinders are visible, and the flame is a plain, single-color oval. It is enough for checking the shape as a prototype, but placed in a game scene as-is, the materials look out of place.
-
-With Pro, the roof and handle have smooth curved surfaces, and the metal can have a rusted texture with a glowing flame. The finished lantern is a single object, so it is easy to place in a scene and to adjust the shape later. It comes out as a production-quality prop that can be used as-is.
-
 ## Documentation
 
 - [Documentation site](https://agentpanel.futeikei.com/en/) — the user guide, showcase and changelog with search (same content as the Markdown below)
