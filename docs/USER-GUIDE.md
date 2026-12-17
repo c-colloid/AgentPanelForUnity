@@ -21,6 +21,7 @@ Unity エディタ内でコーディングエージェント(Claude Code、Codex
 | 再コンパイルで会話が途切れた | [再コンパイル・Play モードとの共存](guide/reload-and-play-mode.md) |
 | 設定項目の場所を知りたい | [設定画面リファレンス](guide/settings.md) |
 | 動かない・エラーが出る | [困ったときは](guide/troubleshooting.md) |
+| Pro の機能の使いどころを知りたい | [モデリング](guide/modeling.md) · [プレハブとアニメーション](guide/prefab-animation.md) · [アバター](guide/avatar.md) · [ライトマップとパーティクル](guide/lightmap-particle.md) · [開発支援](guide/dev-support.md) |
 
 ## ページ一覧
 
@@ -32,11 +33,16 @@ Unity エディタ内でコーディングエージェント(Claude Code、Codex
 5. [許可カード・自動承認・質問カード](guide/permissions.md) — ツール実行の許可、自動承認レベル、AskUserQuestion
 6. [セッション・履歴・モデル](guide/sessions-and-models.md) — 新規セッション、履歴ブラウザ、モデルの選択
 7. [Unity 操作ツール](guide/unity-ops.md) — モジュール一覧、スクリプト検証ゲート、拡張プロファイル、uLoop 連携
-8. [Scene ビューのマーカー・ピン・スケッチ](guide/scene-tools.md) — Agent Tools ツールバーと使用例
-9. [スクリプトの再コンパイル・Play モードとの共存](guide/reload-and-play-mode.md) — 自動再接続と自動継続
-10. [設定画面リファレンス](guide/settings.md) — 5 つのタブとカードの一覧
-11. [キーボードショートカット](guide/shortcuts.md)
-12. [困ったときは](guide/troubleshooting.md)
+8. [モデリング](guide/modeling.md) — Pro のメッシュ生成・非破壊モデリングと Core との比較
+9. [プレハブとアニメーション](guide/prefab-animation.md) — Pro のプレハブ操作と AnimationClip / AnimatorController 編集
+10. [アバター](guide/avatar.md) — Pro のアバター計測、NDMF ベイク、メニュー編集
+11. [ライトマップとパーティクル](guide/lightmap-particle.md) — Pro のライトマップベイクと Particle System 編集
+12. [開発支援](guide/dev-support.md) — Pro の一括実行、テスト実行、ホットリロード、プロファイル作成、UI 操作
+13. [Scene ビューのマーカー・ピン・スケッチ](guide/scene-tools.md) — Agent Tools ツールバーと使用例
+14. [スクリプトの再コンパイル・Play モードとの共存](guide/reload-and-play-mode.md) — 自動再接続と自動継続
+15. [設定画面リファレンス](guide/settings.md) — 5 つのタブとカードの一覧
+16. [キーボードショートカット](guide/shortcuts.md)
+17. [困ったときは](guide/troubleshooting.md)
 
 ## 以前の章番号から探す
 
