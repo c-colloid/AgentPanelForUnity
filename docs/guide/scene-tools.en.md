@@ -126,4 +126,4 @@ Along the way, because the scene was unsaved (Untitled), `uap_scene_save` needed
 
 ---
 
-[← Unity tools (UapOps)](unity-ops.en.md) · [User guide contents](../USER-GUIDE.en.md) · [Script recompiles and Play mode →](reload-and-play-mode.en.md)
+[← Unity tools](unity-ops.en.md) · [User guide contents](../USER-GUIDE.en.md) · [Script recompiles and Play mode →](reload-and-play-mode.en.md)

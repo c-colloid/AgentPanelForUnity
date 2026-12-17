@@ -27,4 +27,4 @@
 
 ---
 
-[← 許可カード・自動承認・質問カード](permissions.md) · [操作ガイドの目次](../USER-GUIDE.md) · [Unity 操作ツール(UapOps) →](unity-ops.md)
+[← 許可カード・自動承認・質問カード](permissions.md) · [操作ガイドの目次](../USER-GUIDE.md) · [Unity 操作ツール →](unity-ops.md)

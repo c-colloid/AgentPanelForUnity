@@ -31,7 +31,7 @@ Unity エディタ内でコーディングエージェント(Claude Code、Codex
 4. [Unity のコンテキストを渡す](guide/context.md) — 選択・コンソールエラー・ドラッグしたアセット・画像のチップ
 5. [許可カード・自動承認・質問カード](guide/permissions.md) — ツール実行の許可、自動承認レベル、AskUserQuestion
 6. [セッション・履歴・モデル](guide/sessions-and-models.md) — 新規セッション、履歴ブラウザ、モデルの選択
-7. [Unity 操作ツール(UapOps)](guide/unity-ops.md) — モジュール一覧、スクリプト検証ゲート、拡張プロファイル、uLoop 連携
+7. [Unity 操作ツール](guide/unity-ops.md) — モジュール一覧、スクリプト検証ゲート、拡張プロファイル、uLoop 連携
 8. [Scene ビューのマーカー・ピン・スケッチ](guide/scene-tools.md) — Agent Tools ツールバーと使用例
 9. [スクリプトの再コンパイル・Play モードとの共存](guide/reload-and-play-mode.md) — 自動再接続と自動継続
 10. [設定画面リファレンス](guide/settings.md) — 5 つのタブとカードの一覧
@@ -52,7 +52,7 @@ Unity エディタ内でコーディングエージェント(Claude Code、Codex
 | 8. ツールカードとサブエージェントカード | [画面とチャット](guide/chat.md#ツールカードとサブエージェントカード) |
 | 9. セッションと履歴 / 10. モデルの選択 | [セッション・履歴・モデル](guide/sessions-and-models.md) |
 | 11. スラッシュコマンドとコンテキスト圧縮 | [画面とチャット](guide/chat.md#スラッシュコマンドとコンテキスト圧縮) |
-| 12. Unity 操作ツール(UapOps) | [Unity 操作ツール](guide/unity-ops.md) |
+| 12. Unity 操作ツール | [Unity 操作ツール](guide/unity-ops.md) |
 | 13. Scene ビューのマーカー・ピン・スケッチ | [マーカー・ピン・スケッチ](guide/scene-tools.md) |
 | 14. スクリプトの再コンパイル・Play モードとの共存 | [再コンパイル・Play モードとの共存](guide/reload-and-play-mode.md) |
 | 15. 設定画面リファレンス | [設定画面リファレンス](guide/settings.md) |

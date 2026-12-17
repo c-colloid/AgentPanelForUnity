@@ -31,7 +31,7 @@ The guide is split into pages by topic. Open the page you need from the table be
 4. [Passing Unity context](guide/context.en.md) — chips for the selection, console errors, dragged assets and images
 5. [Permission cards, auto-approve and question cards](guide/permissions.en.md) — approving tool calls, auto-approve levels, AskUserQuestion
 6. [Sessions, history and models](guide/sessions-and-models.en.md) — new sessions, the history browser, choosing a model
-7. [Unity tools (UapOps)](guide/unity-ops.en.md) — module list, script validation gate, extension profiles, uLoop integration
+7. [Unity tools](guide/unity-ops.en.md) — module list, script validation gate, extension profiles, uLoop integration
 8. [Scene view markers, pins and sketches](guide/scene-tools.en.md) — the Agent Tools toolbar and usage examples
 9. [Script recompiles and Play mode](guide/reload-and-play-mode.en.md) — automatic reconnect and auto-continue
 10. [Settings reference](guide/settings.en.md) — the five tabs and their cards
@@ -52,7 +52,7 @@ Until 2026-09-29 this guide was a single page referenced by chapter number. Here
 | 8. Tool cards and subagent cards | [Layout and chat](guide/chat.en.md#tool-cards-and-subagent-cards) |
 | 9. Sessions and history / 10. Choosing a model | [Sessions, history and models](guide/sessions-and-models.en.md) |
 | 11. Slash commands and context compaction | [Layout and chat](guide/chat.en.md#slash-commands-and-context-compaction) |
-| 12. Unity tools (UapOps) | [Unity tools](guide/unity-ops.en.md) |
+| 12. Unity tools | [Unity tools](guide/unity-ops.en.md) |
 | 13. Scene view markers, pins and sketches | [Markers, pins and sketches](guide/scene-tools.en.md) |
 | 14. Script recompiles and Play mode | [Recompiles and Play mode](guide/reload-and-play-mode.en.md) |
 | 15. Settings reference | [Settings reference](guide/settings.en.md) |

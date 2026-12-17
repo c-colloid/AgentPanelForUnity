@@ -134,4 +134,4 @@ Pro のメッシュツールはこの線をそのまま使えます: 線に沿�
 
 ---
 
-[← Unity 操作ツール(UapOps)](unity-ops.md) · [操作ガイドの目次](../USER-GUIDE.md) · [スクリプトの再コンパイル・Play モードとの共存 →](reload-and-play-mode.md)
+[← Unity 操作ツール](unity-ops.md) · [操作ガイドの目次](../USER-GUIDE.md) · [スクリプトの再コンパイル・Play モードとの共存 →](reload-and-play-mode.md)

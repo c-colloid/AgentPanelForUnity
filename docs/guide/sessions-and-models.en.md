@@ -27,4 +27,4 @@ On this page: [Sessions and history](#sessions-and-history) / [Choosing a model]
 
 ---
 
-[← Permission cards, auto-approve and question cards](permissions.en.md) · [User guide contents](../USER-GUIDE.en.md) · [Unity tools (UapOps) →](unity-ops.en.md)
+[← Permission cards, auto-approve and question cards](permissions.en.md) · [User guide contents](../USER-GUIDE.en.md) · [Unity tools →](unity-ops.en.md)

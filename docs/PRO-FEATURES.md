@@ -28,7 +28,7 @@ Agent Panel Pro は、無料の [Agent Panel for Unity](../README.md)(Core)に *
 
 ## モジュール一覧
 
-ツールはモジュール単位で 設定 > Unity 連携 > Unity 操作(UapOps) からオン / オフできます。
+ツールはモジュール単位で 設定 > Unity 連携 > Unity 操作 からオン / オフできます。
 
 | モジュール | できること | ツール数 |
 |---|---|---|
