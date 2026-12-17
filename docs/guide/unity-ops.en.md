@@ -25,6 +25,16 @@ Through a built-in MCP server (local loopback only, token-authenticated), the pa
 
 \* Modules marked with an asterisk require the separately sold Agent Panel Pro package (`jp.colloid.agent-panel-pro`). While it is not installed, the corresponding toggles are disabled and the hint reads "Requires the Agent Panel Pro add-on (sold separately; not installed)". To install Pro, just enter the registry URL and product key you received at purchase under Settings > Agent Panel Pro updates ([Settings reference](settings.en.md)), and the toggles become enabled after the next domain reload. Modules without an asterisk work with Core alone.
 
+## Modeling comparison (Core / Pro)
+
+Both lanterns were made from the same instruction.
+
+![Lantern modeling comparison, Core and Pro](../images/lantern-core-vs-pro.en.png)
+
+Core can build the shape of a lantern out of primitives. The seams on the handle and the corners of the cylinders are visible, and the flame is a plain, single-color oval. It is enough for checking the shape as a prototype, but placed in a game scene as-is, the materials look out of place.
+
+With Pro, the roof and handle have smooth curved surfaces, and the metal can have a rusted texture with a glowing flame. The finished lantern is a single object, so it is easy to place in a scene and to adjust the shape later. It comes out as a production-quality prop that can be used as-is.
+
 Tips:
 
 - You can make requests in plain words (for example, "Add a PointLight as a child of the selected object and set its intensity to 3"). The agent picks the matching `uap_*` tool and runs it after the permission card.
