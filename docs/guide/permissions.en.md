@@ -24,20 +24,20 @@ Before the agent uses a tool with side effects (file edits, shell commands, Unit
 
 ## Auto-approve levels
 
-Instead of confirming every call on a card, you can auto-approve up to a certain scope. Choose it in the header (in the "Model and auto-approve level" menu when the panel is narrow) or under Settings > Agent > Conversation, "Auto-approve level".
+Instead of confirming every call on a card, you can let Claude Code review the calls, or auto-approve up to a certain scope. Choose it in the header (in the "Model and auto-approve level" menu when the panel is narrow) or under Settings > Agent > Conversation, "Auto-approve level".
 
 ![Auto-approve level menu in the header](../images/guide/06-auto-approve.png)
 
 | Level | What is approved automatically |
 |---|---|
+| **"Auto (Claude checks each action)"** (default) | Uses Claude Code's auto mode. Its safety check reviews each command, file edit, Unity operation (running C# code included) and other MCP call, runs the safe ones without asking and blocks the dangerous ones. |
 | **"Ask every time"** | Nothing. Everything is confirmed on a card |
-| **"Read-only Unity ops"** (default) | `uap_*` Unity operations that do not change anything (inspect, search, screenshots and so on) |
+| **"Read-only Unity ops"** | `uap_*` Unity operations that do not change anything (inspect, search, screenshots and so on) |
 | **"Undoable Unity ops"** | The above, plus Unity operations that Undo can revert |
 | **"All Unity ops"** | The above, plus every `uap_*` Unity operation. A confirmation dialog appears when you switch to it |
-| **"Auto (Claude checks each action)"** | Uses Claude Code's auto mode. Its safety check reviews each command, file edit, Unity operation (running C# code included) and other MCP call, runs the safe ones without asking and blocks the dangerous ones. A confirmation appears when you switch to it |
 | **"All tools (Bash, edits, MCP)"** | Everything, unreviewed, including Bash, file edits and other MCP servers. Only questions from the agent and the tools that run or rewrite C# code (such as `uap_execute_code`) still wait for you. A confirmation appears when you switch to it |
 
-- To be asked as little as possible, use "Auto". It works with Claude Code only; with another agent it behaves like "Undoable Unity ops". If the model, account or Claude Code version does not offer auto mode, a note in the transcript says so and permission cards come back. The check is not perfect, so keep version control or a backup for work you cannot undo.
+- "Auto", the default, asks the least. An older setting of "Read-only Unity ops" (the previous default) is switched to "Auto" once, with a note in the transcript; if you change it back, it stays. "Auto" works with Claude Code only; with another agent it behaves like "Undoable Unity ops". If the model, account or Claude Code version does not offer auto mode, a note in the transcript says so and permission cards come back. The check is not perfect, so keep version control or a backup for work you cannot undo.
 - Levels other than "Auto" and "All tools" cover only the panel's own `uap_*` Unity operations. Bash, file edits and other MCP servers still show a card at those levels.
 - At every level, automatic denial by the script validation gate and the `confirm` gate for irreversible operations still apply first.
 - If a turn ends with operations that cannot be undone, a warning note appears.

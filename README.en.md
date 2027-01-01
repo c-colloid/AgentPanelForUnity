@@ -4,7 +4,7 @@
 
 *日本語: [README.md](README.md)* · 📖 Documentation site: <https://agentpanel.futeikei.com/en/>
 
-A chat panel that puts a coding agent inside the Unity Editor. Claude Code is the default, and Codex, Grok Build and other ACP-capable CLIs can be selected instead. From a docked panel you can ask the agent to write code, fix files and work on the scene. A permission card appears before every tool runs, and the conversation survives script recompiles.
+A chat panel that puts a coding agent inside the Unity Editor. Claude Code is the default, and Codex, Grok Build and other ACP-capable CLIs can be selected instead. From a docked panel you can ask the agent to write code, fix files and work on the scene. Claude Code's safety check reviews each action (or have every one ask on a card), and the conversation survives script recompiles.
 
 ## Supported agents
 
@@ -36,7 +36,7 @@ A chat panel that puts a coding agent inside the Unity Editor. Claude Code is th
 ## What it does
 
 - **Chat** — streamed replies, slash-command completion, thinking summaries, subagent progress cards and question cards you answer by clicking.
-- **Permission cards** — choose Allow, Always or Deny (with an optional reason) before a file edit or command runs. Auto-approval can be widened step by step in Settings.
+- **Auto-approve and permission cards** — by default Claude Code's safety check reviews each action and runs the safe ones without asking. To decide yourself, have a card ask Allow, Always or Deny (with an optional reason) before a file edit or command runs.
 - **Unity context** — attach the Hierarchy / Project selection, Console errors, dragged assets and images with one click.
 - **Unity tools** — the agent edits scenes, components and assets, searches and takes screenshots without writing C#. One turn undoes with a single Undo.
 - **Script verification gate** — C# written by the agent reaches Assets only after it compiles (Windows).

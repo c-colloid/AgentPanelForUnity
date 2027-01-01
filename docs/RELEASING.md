@@ -309,6 +309,7 @@ Core(`vX.Y.Z`)の一覧。Pro のタグは `pro-vX.Y.Z` で、この表には積
 - Pro: 同梱プロファイルに TextMesh Pro VRC Fallback Font JP(`tmp-fallback-fonts-jp`)を追加(19 件目): 導入済みのワールドプロジェクトで、日本語の TMP テキストを日本語フォントを同梱せず VRChat 内蔵フォントで表示する設定・既存テキストの切り替え方をエージェントに教える。あわせて `uap_tmp_font` を追加(`docs/design-notes/2027-01-01-tmp-font-tool.md`): シーンが参照する TMP フォントと参照元の調査、VRChat ワールド向けの空フォントの生成と既定化、既存テキストの切り替え。パッケージ未導入でも使える。pro-v0.15.0-beta.1。
 - 自動承認レベルに「自動(Claude が安全性を判断)」を追加(`docs/design-notes/2027-01-01-auto-mode-level.md`): Claude Code の自動モードで動かし、安全性チェックが通した操作(Bash・編集・MCP・`uap_execute_code` を含む)は許可カードなしで実行。検証ゲートと uloop 拒否は PreToolUse フックで維持。CLI が取り下げた許可要求のカードが残る問題も修正。v0.63.0-beta.1。
 - 「自動」の追加で古くなった説明文を修正: `uap_execute_code`(ツール説明・プレイブック・セッション開始時の指示)と Pro の `uap_hot_reload` / `uap_pause_point` が「どのレベルでも自動承認されない」としていた箇所に、「自動」では Claude Code の安全性チェックが判断することを明記。動作の変更なし
+- 自動承認レベルの既定を「自動」に変更(`docs/design-notes/2027-01-01-auto-mode-level.md` 6 節): 保存済みの「読み取りのみ自動」(以前の既定)は一度だけ「自動」へ移し、会話ログで知らせる。戻した値とほかのレベルは変えない。UI は「自動」をメニューの先頭に置き、警告色と確認ダイアログをやめ、ツールチップをレベルごとの段落に整理
 
 | タグ | 内容 |
 |---|---|
