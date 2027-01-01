@@ -179,7 +179,7 @@ namespace Colloid.AgentPanel.UI
             _autoApprove.tooltip = L10n.F(L10n.S.HeaderAutoApproveTooltipFmt,
                 AutoApproveLevelLabels.Describe(level));
             _autoApprove.EnableInClassList("uap-header-autoapprove-btn--relaxed",
-                level == UapAutoApproveLevel.Undoable);
+                level == UapAutoApproveLevel.Undoable || level == UapAutoApproveLevel.Auto);
             _autoApprove.EnableInClassList("uap-header-autoapprove-btn--open",
                 level == UapAutoApproveLevel.AllUnityOps || level == UapAutoApproveLevel.AllTools);
         }
@@ -228,6 +228,7 @@ namespace Colloid.AgentPanel.UI
             {
                 return;
             }
+            UapAutoApproveLevel previous = settings.autoApproveLevel;
             settings.autoApproveLevel = level;
             PanelStateStore.instance.SaveNow();
             // Deliberately NOT RequestAutoApplyReconnect: this policy is
@@ -236,7 +237,7 @@ namespace Colloid.AgentPanel.UI
             // unblock. AgentHub re-checks any request already waiting, so
             // raising the level clears the card that prompted the change
             // instead of only helping from the next one onward.
-            AgentHub.ApplyAutoApproveLevelChanged();
+            AgentHub.ApplyAutoApproveLevelChanged(previous);
             RefreshAutoApprove();
         }
 

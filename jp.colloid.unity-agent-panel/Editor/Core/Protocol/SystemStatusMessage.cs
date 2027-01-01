@@ -27,6 +27,13 @@ namespace Colloid.AgentPanel.Core.Protocol
         /// <summary>The raw status value; empty when absent or JSON null.</summary>
         public string Status { get; private set; }
 
+        /// <summary>
+        /// The mode the session just switched to; null on a status line
+        /// that is not about the mode. Sent for a set_permission_mode and
+        /// when the CLI changes mode itself (plan approved -&gt; "default").
+        /// </summary>
+        public string PermissionMode { get; private set; }
+
         /// <summary>True while the CLI is summarizing the conversation (manual /compact or auto).</summary>
         public bool IsCompacting
         {
@@ -44,6 +51,7 @@ namespace Colloid.AgentPanel.Core.Protocol
             var msg = new SystemStatusMessage();
             msg.ReadCommonFields(node);
             msg.Status = node["status"].AsString(string.Empty) ?? string.Empty;
+            msg.PermissionMode = node["permissionMode"].AsString(null);
             return msg;
         }
     }
