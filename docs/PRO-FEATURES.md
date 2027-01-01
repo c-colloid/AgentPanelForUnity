@@ -16,13 +16,13 @@
   docs/design-notes/2026-10-07-pro-docs-brushup.md
 -->
 
-Agent Panel Pro は、無料の Core に Unity 操作ツール 53 本と同梱プロファイル 18 件を追加する有料パッケージです。Core でもエージェントはシーンを操作できますが、プレハブやアニメーション、メッシュのような「アセットそのもの」の編集は、スクリプトを書かせる方法しかありません。Pro を入れると、それらを専用ツールで直接編集させられるようになります。
+Agent Panel Pro は、無料の Core に Unity 操作ツール 54 本と同梱プロファイル 19 件を追加する有料パッケージです。Core でもエージェントはシーンを操作できますが、プレハブやアニメーション、メッシュのような「アセットそのもの」の編集は、スクリプトを書かせる方法しかありません。Pro を入れると、それらを専用ツールで直接編集させられるようになります。
 
 例えば、同じランタンを同じ指示で作成すると、Core ではプリミティブを組み合わせた形まで、Pro ではそのまま使える製品品質のプロップまで仕上がります。
 
 ![ランタン Core版とPro版の比較](images/lantern-core-vs-pro.png)
 
-**対象版: pro-v0.14.2**(2026-12-17 時点)。同梱プロファイルは [別文書](PRO-PROFILES.md) にあります。
+**対象版: pro-v0.15.0**(2027-01-01 時点)。同梱プロファイルは [別文書](PRO-PROFILES.md) にあります。
 
 ツールはすべて Core のチャット画面からエージェント(Claude Code など)が呼び出すもので、利用者がツール名を打ち込む必要はありません。
 
@@ -41,6 +41,7 @@ Agent Panel Pro は、無料の Core に Unity 操作ツール 53 本と同梱�
 | [プレハブ](#プレハブ) | プレハブの作成・変換、オーバーライドの適用と差し戻し、Prefab Mode の操作 | 7 |
 | [アニメーション](#アニメーション) | AnimationClip と AnimatorController の作成・編集、BlendTree、AvatarMask、Humanoid 設定 | 8 |
 | [ライトマップ](#ライトマップ) | Progressive Lightmapper と Bakery の非同期ベイク | 2 |
+| [TMP フォント](#tmp-フォント) | TextMeshPro のフォントがビルドに入る原因の調査と、VRChat ワールドで日本語フォントを同梱しない設定 | 1 |
 | [UI 操作](#ui-操作) | UI Toolkit 製のエディタウィンドウ(SDK 独自のウィンドウなど)の自動操作 | 4 |
 | [プロファイル作成](#プロファイル作成) | 自作の拡張プロファイルと Claude Code スキルの下書き・検証 | 3 |
 | [アバター](#アバター) | アバターの計測、NDMF の手動ベイク、VRChat メニューの編集 | 3 |
@@ -92,6 +93,14 @@ Agent Panel Pro は、無料の Core に Unity 操作ツール 53 本と同梱�
 |---|---|
 | `uap_lightmap_bake` | Progressive Lightmapper で非同期にベイクします。事前にメモリの見積りを行い、収まらない設定は自動で調整して、メモリ不足で黙って失敗するのを防ぎます |
 | `uap_bakery_bake` | Bakery GPU Lightmapper(導入時)の設定変更と非同期ベイク。全体 / 選択 / ライトプローブ / リフレクションプローブを対象に、品質プリセットを選べます |
+
+### TMP フォント
+
+例えば、VRChat ワールドの看板や UI に日本語を表示しながら、日本語フォントの分だけワールド容量が増えるのを避けられます。フォントが残っている原因のテキストも一覧で分かります。
+
+| ツール | できること |
+|---|---|
+| `uap_tmp_font` | シーンから参照されている TextMeshPro フォントの大きさと参照元を、非アクティブなオブジェクトも含めて一覧にします(どのプロジェクトでも可)。VRChat ワールドでは、文字を持たない空フォントを既定にして日本語を VRChat 内蔵フォントで表示する設定と、既存テキストの切り替えもできます |
 
 ### UI 操作
 
@@ -215,7 +224,7 @@ SDK が独自に持つエディタウィンドウ(UI Toolkit 製)を、エージ
 
 ## 同梱プロファイル
 
-18 件。対応 SDK がプロジェクトに入っていると自動で有効になり、その SDK の要点をエージェントに教えます。一覧は [PRO-PROFILES.md](PRO-PROFILES.md) を参照してください。
+19 件。対応 SDK がプロジェクトに入っていると自動で有効になり、その SDK の要点をエージェントに教えます。一覧は [PRO-PROFILES.md](PRO-PROFILES.md) を参照してください。
 
 ## 版ごとの追加分
 
@@ -223,6 +232,7 @@ SDK が独自に持つエディタウィンドウ(UI Toolkit 製)を、エージ
 
 | 版 | 追加されたもの |
 |---|---|
+| 0.15.0 | TMP フォントの調査と VRChat ワールド向けの空フォント設定(`uap_tmp_font`)。プロファイル: TextMesh Pro VRC Fallback Font JP |
 | 0.14.0 | ホットリロード / 一時停止ポイント(`uap_hot_reload` / `uap_pause_point`、既定はオフ)、`uap_test_run` の PlayMode 対応、非破壊モデリング(`uap_model_*` 4 本)、glTF の入出力、マテリアル・テクスチャ・シェーダーの生成、四角形主体リメッシュとケージ編集、Forge シーンの移行、パーティクルのプリセット、`uap_prefab_convert`、Scene ビューのスカルプト / メッシュ編集ツール(SkinnedMeshRenderer 対応)と非破壊編集の `uap_avatar_edit`。プロファイル: モデリング作法 |
 | 0.13.0 | Scene ビューのスケッチ線をメッシュの生成・編集の入力に |
 | 0.12.0 | メッシュモジュール(生成、編集、ブーリアン、検証と修復、Z ファイティング検出) |
@@ -244,13 +254,14 @@ SDK が独自に持つエディタウィンドウ(UI Toolkit 製)を、エージ
 <summary>BOOTH などに貼るプレーンテキスト(Markdown 記法なし)</summary>
 
 ```text
-■ Agent Panel Pro 収録機能(pro-v0.14.2 時点)
-Agent Panel for Unity(無料・Core)に追加する Unity 操作ツール 53 本と、主要アセット向けの同梱プロファイル 18 件。
+■ Agent Panel Pro 収録機能(pro-v0.15.0 時点)
+Agent Panel for Unity(無料・Core)に追加する Unity 操作ツール 54 本と、主要アセット向けの同梱プロファイル 19 件。
 すべて Core のチャット画面からエージェントが呼び出すツールで、スクリプトを書かせずに Unity を直接操作させられます。
 
 ・プレハブ: 作成(Variant 対応)/既存プレハブのインスタンスへの変換/オーバーライドの一覧・適用・差し戻し/Prefab Mode の操作
 ・アニメーション: AnimationClip・AnimatorController・BlendTree・StateMachineBehaviour・AvatarMask・OverrideController の作成と編集/Humanoid 設定
 ・ライトマップ: Progressive Lightmapper と Bakery の非同期ベイク(メモリ見積りと自動調整つき)
+・TMP フォント: シーンが参照する TextMeshPro フォントの調査と、VRChat ワールドで日本語フォントを同梱しない設定
 ・UI 操作: UI Toolkit 製エディタウィンドウ(SDK 独自のウィンドウなど)の自動操作
 ・プロファイル作成: 自作の拡張プロファイルと Claude Code スキルの下書き・検証
 ・アバター: 三角形数・マテリアル・ボーンなどの計測(VRChat の PC / Quest ランク対応)/NDMF の手動ベイク/VRChat メニュー・パラメータの編集
@@ -260,7 +271,7 @@ Agent Panel for Unity(無料・Core)に追加する Unity 操作ツール 53 本
 ・一括実行: 複数のツール呼び出しを許可カード 1 枚で実行
 ・テスト実行: EditMode / PlayMode テストの実行と失敗の報告
 ・ホットリロード / 一時停止ポイント: 変更した static メソッドの中身をドメインリロードなしで差し替え/指定した行に来たらローカル変数を記録してフレーム末で一時停止(Mono ランタイムのみ、既定はオフ)
-・同梱プロファイル 18 件: VRChat SDK3(共通 / アバター / ワールド)、Udon、UdonSharp、NDMF、Modular Avatar、AAO: Avatar Optimizer、VRCFury、lilycalInventory、lilToon、UniVRM、MagicaCloth2、Final IK、Bakery、ProBuilder、RPG Maker Unite、モデリング作法(mesh モジュールが有効なときだけ)
+・同梱プロファイル 19 件: VRChat SDK3(共通 / アバター / ワールド)、Udon、UdonSharp、NDMF、Modular Avatar、AAO: Avatar Optimizer、VRCFury、lilycalInventory、lilToon、TextMesh Pro VRC Fallback Font JP、UniVRM、MagicaCloth2、Final IK、Bakery、ProBuilder、RPG Maker Unite、モデリング作法(mesh モジュールが有効なときだけ)
 
 動作要件: Unity 2022.3 LTS 以降(Unity 6 系を含む)、Agent Panel for Unity(Core)
 一覧の詳細: https://agentpanel.futeikei.com/pro-features/

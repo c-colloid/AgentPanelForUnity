@@ -48,7 +48,7 @@ Pro 版では屋根や取っ手の曲面が滑らかになり、金属の錆び�
 - **時間のかかる操作**(Pro のライトマップベイクなど)はジョブになり、エージェントが `uap_job_status` で後から結果を取得します。Editor が処理中でも応答は返ります。
 - **拡張プロファイル**(設定 > Unity 連携 > 拡張プロファイル): 検出したサードパーティ SDK の要点をエージェントの指示に追加します。
   - プロジェクト独自のプロファイル(プロジェクト直下の `.uap-profiles/*.json`)は Core だけで使えます。「確認して承認」で全文を確認してから有効になります。
-  - VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / Bakery / RPG Maker Unite / ProBuilder を自動検出する同梱プロファイルは Pro に収録されています。Pro 未導入のプロジェクトでは、対応 SDK が入っていても検出されず、その旨がこの欄に表示されます。
+  - VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / TextMesh Pro VRC Fallback Font JP / UniVRM / MagicaCloth2 / Final IK / Bakery / RPG Maker Unite / ProBuilder を自動検出する同梱プロファイルは Pro に収録されています。Pro 未導入のプロジェクトでは、対応 SDK が入っていても検出されず、その旨がこの欄に表示されます。
 - **uLoop 連携**(設定 > Unity 連携 > uLoop連携): このパネルの `uap_*` ツールが uLoop の機能をひととおり賄えるため、**uLoop が入っているプロジェクトにだけ** カードを表示します(入っていなければ、設定に uLoop の項目は出ません。パネルから uLoop を導入するボタンもありません)。カードの中身は次の 3 つです。
   - **注意書き 1 行**: 「uLoop が入っています。このパネルの Unity ツールで代替できるため、パネル外で使わなければ削除を推奨します。」ホバーで詳細が出ます。uLoop はエディタ側サーバと 16ms ごとのティックポンプを動かし続け、エージェントの毎セッションにスキルの説明文(約 5.7KB ≒ 1.5〜2k トークン、2026-09-21 に uLoop 3.6.3 で計測)を載せます。**これらはこのパネルからは止められません**(uLoop 側の持ち物です)。弱めるなら `Window > Unity CLI Loop`、完全に止めるにはパッケージの削除です。
   - **エージェントに uloop コマンドを使わせる**(トグル。**新しい設定では既定オフ**): オフにすると、(1) エージェントへの指示文に「uloop は拒否される」と明記し、(2) 次の接続の起動引数に各シェル用の拒否パターンを足し、(3) それでも届いた uloop コマンドを拒否して、代わりに使う `uap_*` ツールを会話に表示します。オンにすると、`uap_*` で表現できない操作の逃げ道として uloop を残します。反映は次の接続からです(許可/禁止ツールリストと同じ)。**これはエージェントの利用を止めるだけで、uLoop 自体は止まりません。** 以前のバージョンで保存済みの値(既定がオンだった)は、そのまま保たれます。

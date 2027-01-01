@@ -306,7 +306,7 @@ Core(`vX.Y.Z`)の一覧。Pro のタグは `pro-vX.Y.Z` で、この表には積
 
 ### 次の安定版に含める作業
 
-(なし)
+- Pro: 同梱プロファイルに TextMesh Pro VRC Fallback Font JP(`tmp-fallback-fonts-jp`)を追加(19 件目): 導入済みのワールドプロジェクトで、日本語の TMP テキストを日本語フォントを同梱せず VRChat 内蔵フォントで表示する設定・既存テキストの切り替え方をエージェントに教える。あわせて `uap_tmp_font` を追加(`docs/design-notes/2027-01-01-tmp-font-tool.md`): シーンが参照する TMP フォントと参照元の調査、VRChat ワールド向けの空フォントの生成と既定化、既存テキストの切り替え。パッケージ未導入でも使える。pro-v0.15.0-beta.1。
 
 | タグ | 内容 |
 |---|---|

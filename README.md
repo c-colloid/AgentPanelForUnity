@@ -124,7 +124,7 @@ Git がインストールされている必要があります(無ければ [git-
 
 ## Core と Pro
 
-この README で導入するのは **Core**(`jp.colloid.unity-agent-panel`、MIT)で、単体ですべての基本機能が動きます。別売の **Agent Panel Pro**(`jp.colloid.agent-panel-pro`、[PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): 内部利用と改変は可、配布は不可)を追加すると、プレハブのオーバーライド操作、アニメーション / マテリアル編集、ライトマップベイク(Bakery 対応)、エディタ UI の自動操作、VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / UniVRM / MagicaCloth2 / Final IK / ProBuilder などの同梱プロファイルが使えるようになります。Pro は購入時に受け取るレジストリ URL と製品キーを 設定 > 接続 > **Agent Panel Pro の更新** に入力するだけで導入でき、以後は Package Manager または VCC / ALCOM から更新できます(詳細は [設定画面リファレンス](docs/guide/settings.md))。
+この README で導入するのは **Core**(`jp.colloid.unity-agent-panel`、MIT)で、単体ですべての基本機能が動きます。別売の **Agent Panel Pro**(`jp.colloid.agent-panel-pro`、[PolyForm Internal Use License 1.0.0](https://polyformproject.org/licenses/internal-use/1.0.0): 内部利用と改変は可、配布は不可)を追加すると、プレハブのオーバーライド操作、アニメーション / マテリアル編集、ライトマップベイク(Bakery 対応)、エディタ UI の自動操作、VRChat SDK3(共通 / アバター / ワールド)/ Udon / UdonSharp / NDMF / Modular Avatar / VRCFury / Avatar Optimizer / lilycalInventory / lilToon / TextMesh Pro VRC Fallback Font JP / UniVRM / MagicaCloth2 / Final IK / ProBuilder などの同梱プロファイルが使えるようになります。Pro は購入時に受け取るレジストリ URL と製品キーを 設定 > 接続 > **Agent Panel Pro の更新** に入力するだけで導入でき、以後は Package Manager または VCC / ALCOM から更新できます(詳細は [設定画面リファレンス](docs/guide/settings.md))。
 
 ### モデリング比較(Core / Pro)
 
