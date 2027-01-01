@@ -188,6 +188,27 @@ namespace Colloid.AgentPanel.Tests
             }
         }
 
+        // -- Auto (design note 2027-01-01-auto-mode-level): the panel's own
+        // half is only a fallback, as wide as Undoable. ----------------------
+
+        [Test]
+        public void Auto_ApprovesExactlyWhatUndoableDoes()
+        {
+            bool[] both = { false, true };
+            foreach (bool ours in both)
+            foreach (bool readOnly in both)
+            foreach (bool undoable in both)
+            foreach (bool asksUser in both)
+            foreach (bool never in both)
+            {
+                Assert.AreEqual(
+                    AutoApprovePolicy.ShouldAutoApprove(UapAutoApproveLevel.Undoable, ours, readOnly, undoable, asksUser, never),
+                    AutoApprovePolicy.ShouldAutoApprove(UapAutoApproveLevel.Auto, ours, readOnly, undoable, asksUser, never));
+            }
+            Assert.IsFalse(AutoApprovePolicy.ShouldAutoApprove(UapAutoApproveLevel.Auto, false, true, true),
+                "a shell command handed back by the classifier is the user's call");
+        }
+
         // -- The 4-arg overload is exactly the 5-arg overload with
         // requiresUserInteraction: false. ------------------------------------
 

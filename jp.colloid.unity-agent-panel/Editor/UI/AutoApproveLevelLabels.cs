@@ -16,9 +16,10 @@ namespace Colloid.AgentPanel.UI
     {
         /// <summary>
         /// Every level, least permissive first. The order is the order both
-        /// the header menu and the Settings dropdown present, and it matches
-        /// the enum's own ascending order so "higher is more permissive"
-        /// reads the same in the code and on screen.
+        /// the header menu and the Settings dropdown present, and the ONE
+        /// place permissiveness is ranked: the enum's numbers are
+        /// serialized, so Auto (5) had to be appended after AllTools (4)
+        /// although a reviewed call is narrower than an unreviewed one.
         /// </summary>
         public static readonly UapAutoApproveLevel[] Ordered =
         {
@@ -26,6 +27,7 @@ namespace Colloid.AgentPanel.UI
             UapAutoApproveLevel.ReadOnly,
             UapAutoApproveLevel.Undoable,
             UapAutoApproveLevel.AllUnityOps,
+            UapAutoApproveLevel.Auto,
             UapAutoApproveLevel.AllTools
         };
 
@@ -49,6 +51,8 @@ namespace Colloid.AgentPanel.UI
                     return L10n.S.AutoApproveLevelAllUnityOps;
                 case UapAutoApproveLevel.AllTools:
                     return L10n.S.AutoApproveLevelAllTools;
+                case UapAutoApproveLevel.Auto:
+                    return L10n.S.AutoApproveLevelAuto;
                 default:
                     return L10n.S.AutoApproveLevelAsk;
             }
@@ -76,6 +80,8 @@ namespace Colloid.AgentPanel.UI
                     return L10n.S.AutoApproveShortAllUnityOps;
                 case UapAutoApproveLevel.AllTools:
                     return L10n.S.AutoApproveShortAllTools;
+                case UapAutoApproveLevel.Auto:
+                    return L10n.S.AutoApproveShortAuto;
                 default:
                     return L10n.S.AutoApproveShortAsk;
             }
@@ -130,10 +136,12 @@ namespace Colloid.AgentPanel.UI
         public static bool RequiresConfirmation(
             UapAutoApproveLevel current, UapAutoApproveLevel target)
         {
-            // Any move UP into AllUnityOps or AllTools confirms; a move
-            // down (AllTools -> AllUnityOps) does not, since it narrows.
-            return (target == UapAutoApproveLevel.AllUnityOps || target == UapAutoApproveLevel.AllTools)
-                && (int)target > (int)current;
+            // Any move UP into AllUnityOps, Auto or AllTools confirms; a
+            // move down (AllTools -> AllUnityOps) does not, since it
+            // narrows. Ranked by Ordered, never by the enum's numbers.
+            return (target == UapAutoApproveLevel.AllUnityOps || target == UapAutoApproveLevel.Auto
+                    || target == UapAutoApproveLevel.AllTools)
+                && IndexOf(target) > IndexOf(current);
         }
 
         /// <summary>
@@ -154,6 +162,14 @@ namespace Colloid.AgentPanel.UI
             if (!RequiresConfirmation(current, target))
             {
                 return true;
+            }
+            if (target == UapAutoApproveLevel.Auto)
+            {
+                return UnityEditor.EditorUtility.DisplayDialog(
+                    L10n.S.AutoApproveConfirmAutoTitle,
+                    L10n.S.AutoApproveConfirmAutoBody,
+                    L10n.S.AutoApproveConfirmAutoConfirmButton,
+                    L10n.S.AutoApproveConfirmAllCancelButton);
             }
             bool allTools = target == UapAutoApproveLevel.AllTools;
             return UnityEditor.EditorUtility.DisplayDialog(

@@ -150,6 +150,23 @@ namespace Colloid.AgentPanel.Core.Protocol
             return ControlResponse(requestId, JsonNode.NewObject());
         }
 
+        /// <summary>
+        /// Answers a "hook_callback" control_request by refusing the tool.
+        /// Measured against CLI 2.1.358: it blocks in auto mode too, before
+        /// the classifier runs, and the model reads the reason as the
+        /// tool's error.
+        /// </summary>
+        public static string HookCallbackDeny(string requestId, string reason)
+        {
+            RequireNonEmpty(requestId, "requestId");
+            RequireNonEmpty(reason, "reason");
+            return ControlResponse(requestId, JsonNode.NewObject()
+                .Set("hookSpecificOutput", JsonNode.NewObject()
+                    .Set("hookEventName", "PreToolUse")
+                    .Set("permissionDecision", "deny")
+                    .Set("permissionDecisionReason", reason)));
+        }
+
         /// <summary>Interrupts the running turn (stop button).</summary>
         public static string Interrupt(string requestId)
         {

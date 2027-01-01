@@ -21,14 +21,14 @@ namespace Colloid.AgentPanel.Tests
     /// </summary>
     public class AutoApproveLevelLabelsTests
     {
-        // -- Ordered: exactly the five levels, ascending enum order (so
-        // "higher is more permissive" reads the same in code and on
-        // screen, per the class's own doc comment). AllTools was added by
+        // -- Ordered: exactly the six levels, least permissive first. NOT
+        // the enum's numeric order: Auto (5) was appended for
+        // serialization and ranks below AllTools (4). AllTools was added by
         // design note 2026-09-10-auto-approve-all-tools-and-lean-auto-
         // continue and must sort last. -----------------------------------
 
         [Test]
-        public void Ordered_ContainsExactlyTheFiveLevels_InAscendingEnumOrder()
+        public void Ordered_ContainsExactlyTheSixLevels_LeastPermissiveFirst()
         {
             UapAutoApproveLevel[] expected =
             {
@@ -36,6 +36,7 @@ namespace Colloid.AgentPanel.Tests
                 UapAutoApproveLevel.ReadOnly,
                 UapAutoApproveLevel.Undoable,
                 UapAutoApproveLevel.AllUnityOps,
+                UapAutoApproveLevel.Auto,
                 UapAutoApproveLevel.AllTools
             };
             CollectionAssert.AreEqual(expected, AutoApproveLevelLabels.Ordered);
@@ -54,6 +55,7 @@ namespace Colloid.AgentPanel.Tests
             Assert.AreEqual(L10n.S.AutoApproveLevelUndoable, AutoApproveLevelLabels.Describe(UapAutoApproveLevel.Undoable));
             Assert.AreEqual(L10n.S.AutoApproveLevelAllUnityOps, AutoApproveLevelLabels.Describe(UapAutoApproveLevel.AllUnityOps));
             Assert.AreEqual(L10n.S.AutoApproveLevelAllTools, AutoApproveLevelLabels.Describe(UapAutoApproveLevel.AllTools));
+            Assert.AreEqual(L10n.S.AutoApproveLevelAuto, AutoApproveLevelLabels.Describe(UapAutoApproveLevel.Auto));
         }
 
         [Test]
@@ -64,6 +66,7 @@ namespace Colloid.AgentPanel.Tests
             Assert.AreEqual(L10n.S.AutoApproveShortUndoable, AutoApproveLevelLabels.DescribeShort(UapAutoApproveLevel.Undoable));
             Assert.AreEqual(L10n.S.AutoApproveShortAllUnityOps, AutoApproveLevelLabels.DescribeShort(UapAutoApproveLevel.AllUnityOps));
             Assert.AreEqual(L10n.S.AutoApproveShortAllTools, AutoApproveLevelLabels.DescribeShort(UapAutoApproveLevel.AllTools));
+            Assert.AreEqual(L10n.S.AutoApproveShortAuto, AutoApproveLevelLabels.DescribeShort(UapAutoApproveLevel.Auto));
         }
 
         [Test]
@@ -149,7 +152,7 @@ namespace Colloid.AgentPanel.Tests
             var choices = new System.Collections.Generic.List<UapAutoApproveLevel>(AutoApproveLevelLabels.Ordered);
             CollectionAssert.AreEqual(AutoApproveLevelLabels.Ordered, choices);
             choices.Add(UapAutoApproveLevel.Ask);
-            Assert.AreEqual(5, AutoApproveLevelLabels.Ordered.Length,
+            Assert.AreEqual(6, AutoApproveLevelLabels.Ordered.Length,
                 "Mutating the PopupField's own choice list must never resize the shared Ordered array.");
         }
 
@@ -196,6 +199,20 @@ namespace Colloid.AgentPanel.Tests
         }
 
         [Test]
+        public void RequiresConfirmation_Auto_RanksBetweenAllUnityOpsAndAllTools()
+        {
+            Assert.IsTrue(AutoApproveLevelLabels.RequiresConfirmation(
+                UapAutoApproveLevel.ReadOnly, UapAutoApproveLevel.Auto));
+            Assert.IsTrue(AutoApproveLevelLabels.RequiresConfirmation(
+                UapAutoApproveLevel.AllUnityOps, UapAutoApproveLevel.Auto));
+            Assert.IsTrue(AutoApproveLevelLabels.RequiresConfirmation(
+                UapAutoApproveLevel.Auto, UapAutoApproveLevel.AllTools),
+                "dropping the review is an escalation even though the enum value goes from 5 to 4");
+            Assert.IsFalse(AutoApproveLevelLabels.RequiresConfirmation(
+                UapAutoApproveLevel.AllTools, UapAutoApproveLevel.Auto));
+        }
+
+        [Test]
         public void RequiresConfirmation_EveryOtherTransition_IsFrictionless()
         {
             // Downward moves away from AllUnityOps/AllTools must never be
@@ -206,8 +223,9 @@ namespace Colloid.AgentPanel.Tests
                 foreach (UapAutoApproveLevel to in AutoApproveLevelLabels.Ordered)
                 {
                     bool isConfirmedEscalation =
-                        (to == UapAutoApproveLevel.AllUnityOps || to == UapAutoApproveLevel.AllTools)
-                        && (int)to > (int)from;
+                        (to == UapAutoApproveLevel.AllUnityOps || to == UapAutoApproveLevel.Auto
+                            || to == UapAutoApproveLevel.AllTools)
+                        && AutoApproveLevelLabels.IndexOf(to) > AutoApproveLevelLabels.IndexOf(from);
                     if (isConfirmedEscalation)
                     {
                         continue;

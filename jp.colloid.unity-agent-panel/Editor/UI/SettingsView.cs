@@ -1367,7 +1367,7 @@ namespace Colloid.AgentPanel.UI
                 && client.State != AgentClientState.NotStarted
                 && client.State != AgentClientState.Errored)
             {
-                client.SetPermissionMode(cliValue);
+                client.SetPermissionMode(AgentHub.ResolvePermissionMode());
             }
         }
 
@@ -3785,10 +3785,11 @@ namespace Colloid.AgentPanel.UI
                 _autoApproveLevelField.SetValueWithoutNotify(evt.previousValue);
                 return;
             }
+            UapAutoApproveLevel previous = PanelStateStore.instance.Settings.autoApproveLevel;
             PanelStateStore.instance.Settings.autoApproveLevel = evt.newValue;
             CommitSettingsChange();
             RefreshWarningTones();
-            AgentHub.ApplyAutoApproveLevelChanged();
+            AgentHub.ApplyAutoApproveLevelChanged(previous);
         }
 
         /// <summary>

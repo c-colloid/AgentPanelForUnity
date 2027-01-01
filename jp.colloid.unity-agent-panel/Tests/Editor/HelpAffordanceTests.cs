@@ -171,6 +171,7 @@ namespace Colloid.AgentPanel.Tests
         [TestCase(UapAutoApproveLevel.ReadOnly, false)]
         [TestCase(UapAutoApproveLevel.Undoable, true)]
         [TestCase(UapAutoApproveLevel.AllUnityOps, true)]
+        [TestCase(UapAutoApproveLevel.Auto, true)]
         public void IsRiskyAutoApproveLevel_Table(UapAutoApproveLevel level, bool risky)
         {
             Assert.AreEqual(risky, SettingsView.IsRiskyAutoApproveLevel(level));

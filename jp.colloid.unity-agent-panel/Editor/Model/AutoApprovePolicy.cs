@@ -125,6 +125,9 @@ namespace Colloid.AgentPanel.Model
                 case UapAutoApproveLevel.ReadOnly:
                     return readOnly;
                 case UapAutoApproveLevel.Undoable:
+                // Auto: the CLI's classifier already decided everything it
+                // could; this is the fallback for what still reached us.
+                case UapAutoApproveLevel.Auto:
                     return readOnly || undoable;
                 case UapAutoApproveLevel.AllUnityOps:
                     return true;
