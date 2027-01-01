@@ -15,13 +15,14 @@ namespace Colloid.AgentPanel.UI
     public static class AutoApproveLevelLabels
     {
         /// <summary>
-        /// Every level, least permissive first. The order is the order both
-        /// the header menu and the Settings dropdown present, and it matches
-        /// the enum's own ascending order so "higher is more permissive"
-        /// reads the same in the code and on screen.
+        /// Every level, in the order both the header menu and the Settings
+        /// dropdown present: Auto, the default, where Claude Code decides;
+        /// then the fixed scopes, least permissive first. Not the enum's
+        /// numeric order -- those numbers are serialized.
         /// </summary>
         public static readonly UapAutoApproveLevel[] Ordered =
         {
+            UapAutoApproveLevel.Auto,
             UapAutoApproveLevel.Ask,
             UapAutoApproveLevel.ReadOnly,
             UapAutoApproveLevel.Undoable,
@@ -49,6 +50,8 @@ namespace Colloid.AgentPanel.UI
                     return L10n.S.AutoApproveLevelAllUnityOps;
                 case UapAutoApproveLevel.AllTools:
                     return L10n.S.AutoApproveLevelAllTools;
+                case UapAutoApproveLevel.Auto:
+                    return L10n.S.AutoApproveLevelAuto;
                 default:
                     return L10n.S.AutoApproveLevelAsk;
             }
@@ -76,6 +79,8 @@ namespace Colloid.AgentPanel.UI
                     return L10n.S.AutoApproveShortAllUnityOps;
                 case UapAutoApproveLevel.AllTools:
                     return L10n.S.AutoApproveShortAllTools;
+                case UapAutoApproveLevel.Auto:
+                    return L10n.S.AutoApproveShortAuto;
                 default:
                     return L10n.S.AutoApproveShortAsk;
             }
@@ -92,7 +97,7 @@ namespace Colloid.AgentPanel.UI
             return names;
         }
 
-        /// <summary>Index of a level within <see cref="Ordered"/>; 0 (the safest) when unknown.</summary>
+        /// <summary>Index of a level within <see cref="Ordered"/>; Ask's when unknown.</summary>
         public static int IndexOf(UapAutoApproveLevel level)
         {
             for (int i = 0; i < Ordered.Length; i++)
@@ -102,7 +107,7 @@ namespace Colloid.AgentPanel.UI
                     return i;
                 }
             }
-            return 0;
+            return System.Array.IndexOf(Ordered, UapAutoApproveLevel.Ask);
         }
 
         /// <summary>Level at an index in <see cref="Ordered"/>; Ask when out of range.</summary>
@@ -130,10 +135,12 @@ namespace Colloid.AgentPanel.UI
         public static bool RequiresConfirmation(
             UapAutoApproveLevel current, UapAutoApproveLevel target)
         {
-            // Any move UP into AllUnityOps or AllTools confirms; a move
-            // down (AllTools -> AllUnityOps) does not, since it narrows.
+            // Any move UP into AllUnityOps or AllTools confirms, from Auto
+            // too: both drop its review. A move down (AllTools ->
+            // AllUnityOps) does not, since it narrows, and neither does
+            // picking Auto, which is the default.
             return (target == UapAutoApproveLevel.AllUnityOps || target == UapAutoApproveLevel.AllTools)
-                && (int)target > (int)current;
+                && IndexOf(target) > IndexOf(current);
         }
 
         /// <summary>

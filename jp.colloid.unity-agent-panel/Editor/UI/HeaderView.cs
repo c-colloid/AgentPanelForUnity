@@ -193,13 +193,14 @@ namespace Colloid.AgentPanel.UI
             for (int i = 0; i < AutoApproveLevelLabels.Ordered.Length; i++)
             {
                 UapAutoApproveLevel level = AutoApproveLevelLabels.Ordered[i];
-                // UXA-3: set the dangerous top level visually apart from the
-                // three ask/undo-safe ones (the chip already tiers via its
+                // UXA-3: set the dangerous top levels visually apart from the
+                // three ask/undo-safe ones, and those from Auto, which is not
+                // a fixed scope at all (the chip already tiers via its
                 // --open class; the menu had no tiering at all). GenericMenu
                 // labels cannot carry styling, so the separator is the
                 // strongest cue available here; the real friction is the
                 // confirmation dialog inside ApplyAutoApproveLevel.
-                if (level == UapAutoApproveLevel.AllUnityOps)
+                if (level == UapAutoApproveLevel.Ask || level == UapAutoApproveLevel.AllUnityOps)
                 {
                     menu.AddSeparator(string.Empty);
                 }
@@ -228,6 +229,7 @@ namespace Colloid.AgentPanel.UI
             {
                 return;
             }
+            UapAutoApproveLevel previous = settings.autoApproveLevel;
             settings.autoApproveLevel = level;
             PanelStateStore.instance.SaveNow();
             // Deliberately NOT RequestAutoApplyReconnect: this policy is
@@ -236,7 +238,7 @@ namespace Colloid.AgentPanel.UI
             // unblock. AgentHub re-checks any request already waiting, so
             // raising the level clears the card that prompted the change
             // instead of only helping from the next one onward.
-            AgentHub.ApplyAutoApproveLevelChanged();
+            AgentHub.ApplyAutoApproveLevelChanged(previous);
             RefreshAutoApprove();
         }
 

@@ -23,6 +23,7 @@ namespace Colloid.AgentPanel.Model
         private const string KeyScrollPosition = Prefix + "ScrollPosition";
         private const string KeyScrollAnchorFromEnd = Prefix + "ScrollAnchorFromEnd";
         private const string KeyCliVersion = Prefix + "CliVersion";
+        private const string KeyLostSessionId = Prefix + "LostSessionId";
         private const string KeyHandoverPendingFrom = Prefix + "HandoverPendingFrom";
         private const string KeyCliBinaryVersion = Prefix + "CliBinaryVersion";
         private const string KeyCliBinaryVersionPath = Prefix + "CliBinaryVersionPath";
@@ -88,6 +89,17 @@ namespace Colloid.AgentPanel.Model
         {
             get { return SessionState.GetString(KeySessionId, string.Empty); }
             set { SessionState.SetString(KeySessionId, value ?? string.Empty); }
+        }
+
+        /// <summary>
+        /// The id of the conversation on screen when the CLI no longer had
+        /// it and a new session took over: the pin/name/group stored under
+        /// it moves to the new id once that is known. Empty when none.
+        /// </summary>
+        public static string LostSessionId
+        {
+            get { return SessionState.GetString(KeyLostSessionId, string.Empty); }
+            set { SessionState.SetString(KeyLostSessionId, value ?? string.Empty); }
         }
 
         /// <summary>

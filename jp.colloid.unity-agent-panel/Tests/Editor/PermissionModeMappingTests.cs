@@ -11,6 +11,16 @@ namespace Colloid.AgentPanel.Tests
     public class PermissionModeMappingTests
     {
         [Test]
+        public void EffectiveCliValue_IsAutoOnlyAtTheAutoLevel_AndPlanWins()
+        {
+            Assert.AreEqual("auto", PermissionModeMapping.EffectiveCliValue("default", UapAutoApproveLevel.Auto));
+            Assert.AreEqual("auto", PermissionModeMapping.EffectiveCliValue("acceptEdits", UapAutoApproveLevel.Auto));
+            Assert.AreEqual("plan", PermissionModeMapping.EffectiveCliValue("plan", UapAutoApproveLevel.Auto));
+            Assert.AreEqual("default", PermissionModeMapping.EffectiveCliValue("default", UapAutoApproveLevel.AllTools));
+            Assert.AreEqual("acceptEdits", PermissionModeMapping.EffectiveCliValue("acceptEdits", UapAutoApproveLevel.Ask));
+        }
+
+        [Test]
         public void ToCliValue_MapsEveryOption()
         {
             Assert.AreEqual("default", PermissionModeMapping.ToCliValue(PermissionModeOption.Default));

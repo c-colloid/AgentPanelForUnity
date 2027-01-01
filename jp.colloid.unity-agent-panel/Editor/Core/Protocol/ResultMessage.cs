@@ -89,6 +89,47 @@ namespace Colloid.AgentPanel.Core.Protocol
         public PermissionDenial[] PermissionDenials { get; private set; }
         /// <summary>e.g. "api_error" (observed on auth failure). Null when absent.</summary>
         public string TerminalReason { get; private set; }
+        /// <summary>
+        /// Set when the CLI gave up before the conversation started, e.g.
+        /// "resume_target_not_found" (measured, CLI 2.1.358). Null otherwise.
+        /// </summary>
+        public string StartupFailureReason { get; private set; }
+        /// <summary>The errors[] texts; empty, never null.</summary>
+        public string[] Errors { get; private set; }
+
+        internal const string ResumeTargetNotFoundReason = "resume_target_not_found";
+        internal const string ResumeTargetNotFoundText = "No conversation found with session ID";
+
+        /// <summary>
+        /// True when the CLI refused to start because the --resume id names
+        /// a conversation it does not have (any more). The text check covers
+        /// CLI versions without startup_failure_reason.
+        /// </summary>
+        public bool IsResumeTargetNotFound
+        {
+            get
+            {
+                if (string.Equals(StartupFailureReason, ResumeTargetNotFoundReason, StringComparison.Ordinal))
+                {
+                    return true;
+                }
+                for (int i = 0; IsError && i < Errors.Length; i++)
+                {
+                    if (IsResumeTargetNotFoundText(Errors[i]))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Pure: the CLI's "unknown --resume id" wording, on stderr or in errors[].</summary>
+        internal static bool IsResumeTargetNotFoundText(string text)
+        {
+            return text != null
+                && text.IndexOf(ResumeTargetNotFoundText, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
 
         private ResultMessage()
         {
@@ -109,6 +150,17 @@ namespace Colloid.AgentPanel.Core.Protocol
             msg.StopReason = node["stop_reason"].AsString();
             msg.Usage = UsageInfo.FromJson(node["usage"]);
             msg.TerminalReason = node["terminal_reason"].AsString();
+            msg.StartupFailureReason = node["startup_failure_reason"].AsString();
+            var errors = new List<string>();
+            foreach (var entry in node["errors"].Items)
+            {
+                string error = entry.AsString();
+                if (!string.IsNullOrEmpty(error))
+                {
+                    errors.Add(error);
+                }
+            }
+            msg.Errors = errors.ToArray();
 
             msg.ModelUsage = new Dictionary<string, ModelUsage>();
             foreach (var pair in node["modelUsage"].Properties)

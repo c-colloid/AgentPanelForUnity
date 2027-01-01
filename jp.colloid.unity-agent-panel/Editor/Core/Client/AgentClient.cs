@@ -271,6 +271,7 @@ namespace Colloid.AgentPanel.Core.Client
         private readonly List<string> _lineBuffer = new List<string>(32);
 
         private volatile bool _transportExited;
+        private bool _resumeRequested;
         private bool _deathHandled;
         private bool _stopRequested;
         private string _pendingPermissionRequestId;
@@ -445,12 +446,42 @@ namespace Colloid.AgentPanel.Core.Client
         /// </summary>
         public event Action<ControlRequestMessage> HookCallbackReceived;
         /// <summary>
+        /// Asked first for every "hook_callback": a non-empty return value
+        /// refuses the tool with that reason, and HookCallbackReceived is
+        /// then not raised because the tool will not run. Null = never
+        /// refuse. In auto mode this is the only place the panel can say no
+        /// -- a call the classifier allows never becomes a can_use_tool.
+        /// </summary>
+        public Func<ControlRequestMessage, string> HookDenyReason;
+        /// <summary>
+        /// The CLI withdrew a can_use_tool (its request id): nobody waits
+        /// for the answer any more. Raised before the next queued request
+        /// is promoted.
+        /// </summary>
+        public event Action<string> PermissionCancelled;
+        /// <summary>
         /// The CLI's guess at the user's next prompt (a "prompt_suggestion"
         /// line after a turn's result; AgentClientOptions.PromptSuggestions).
         /// Not turn content: it never changes the turn state.
         /// </summary>
         public event Action<string> PromptSuggestionReceived;
         public event Action<ResultMessage> TurnCompleted;
+
+        /// <summary>
+        /// The CLI reported that it cannot start and is about to exit: a
+        /// result line before any system/init. Raised INSTEAD of
+        /// TurnCompleted, and State stays Starting -- going to Ready here
+        /// made subscribers send queued messages into a dying process
+        /// (docs/design-notes/2027-01-01-resume-target-missing.md).
+        /// </summary>
+        public event Action<ResultMessage> StartupFailed;
+
+        /// <summary>
+        /// True once this process said that the conversation it was asked
+        /// to resume does not exist. Retrying with the same id can only
+        /// fail the same way. Reset by Start/Attach.
+        /// </summary>
+        public bool ResumeTargetMissing { get; private set; }
         /// <summary>Silence backstop fired: the turn was force-closed without a result.</summary>
         public event Action TurnStalled;
         /// <summary>
@@ -537,6 +568,8 @@ namespace Colloid.AgentPanel.Core.Client
             _transportExited = false;
             _deathHandled = false;
             _stopRequested = false;
+            ResumeTargetMissing = false;
+            _resumeRequested = !string.IsNullOrEmpty(options.ResumeSessionId);
             _pendingPermissionRequestId = null;
             _pendingPermissionRequest = null;
             _permissionQueue.Clear();
@@ -603,6 +636,8 @@ namespace Colloid.AgentPanel.Core.Client
             _transportExited = false;
             _deathHandled = false;
             _stopRequested = false;
+            ResumeTargetMissing = false;
+            _resumeRequested = false;
             _pendingPermissionRequestId = null;
             _pendingPermissionRequest = null;
             _permissionQueue.Clear();
@@ -688,6 +723,12 @@ namespace Colloid.AgentPanel.Core.Client
             while (errorBudget-- > 0 && _transport.ErrorOutput.TryDequeue(out errorLine))
             {
                 Log("[cli stderr] " + errorLine);
+                if (_resumeRequested && InitMessage == null
+                    && ResultMessage.IsResumeTargetNotFoundText(errorLine))
+                {
+                    // For CLI versions whose result line does not say why.
+                    ResumeTargetMissing = true;
+                }
                 Raise(StderrLine, errorLine);
             }
 
@@ -1272,6 +1313,9 @@ namespace Colloid.AgentPanel.Core.Client
                 case InboundType.ControlResponse:
                     HandleControlResponse((ControlResponseMessage)message);
                     break;
+                case InboundType.ControlCancelRequest:
+                    HandleControlCancel(((ControlCancelRequestMessage)message).RequestId);
+                    break;
                 case InboundType.PromptSuggestion:
                     Raise(PromptSuggestionReceived, ((PromptSuggestionMessage)message).Suggestion);
                     break;
@@ -1396,6 +1440,15 @@ namespace Colloid.AgentPanel.Core.Client
 
         private void HandleResult(ResultMessage message)
         {
+            if (State == AgentClientState.Starting
+                && (message.IsResumeTargetNotFound || !string.IsNullOrEmpty(message.StartupFailureReason)))
+            {
+                ResumeTargetMissing |= message.IsResumeTargetNotFound;
+                Log("CLI could not start (" + (message.StartupFailureReason ?? "no reason given") + "): "
+                    + string.Join("; ", message.Errors));
+                Raise(StartupFailed, message);
+                return;
+            }
             _turns.EndTurn();
             // A permission prompt never straddles a result boundary.
             _pendingPermissionRequestId = null;
@@ -1506,9 +1559,15 @@ namespace Colloid.AgentPanel.Core.Client
                 // goes out whatever the subscriber does. A turn left
                 // waiting on an unanswered hook would look exactly like a
                 // hung tool.
+                string denyReason = null;
                 try
                 {
-                    Raise(HookCallbackReceived, message);
+                    Func<ControlRequestMessage, string> decide = HookDenyReason;
+                    denyReason = decide != null ? decide(message) : null;
+                    if (string.IsNullOrEmpty(denyReason))
+                    {
+                        Raise(HookCallbackReceived, message);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -1516,7 +1575,9 @@ namespace Colloid.AgentPanel.Core.Client
                 }
                 finally
                 {
-                    _transport.WriteLine(OutboundMessages.HookCallbackContinue(message.RequestId));
+                    _transport.WriteLine(string.IsNullOrEmpty(denyReason)
+                        ? OutboundMessages.HookCallbackContinue(message.RequestId)
+                        : OutboundMessages.HookCallbackDeny(message.RequestId, denyReason));
                 }
             }
             else
@@ -1524,6 +1585,37 @@ namespace Colloid.AgentPanel.Core.Client
                 // request_user_dialog / mcp_message: v1 logs and ignores.
                 Log("Ignored control_request subtype '" + message.Subtype
                     + "' (" + message.RequestId + ").");
+            }
+        }
+
+        /// <summary>
+        /// Drops a can_use_tool the CLI withdrew, whether it is the one on
+        /// screen or still queued behind it. Unknown ids (already answered,
+        /// or not a permission) are ignored.
+        /// </summary>
+        private void HandleControlCancel(string requestId)
+        {
+            if (requestId == _pendingPermissionRequestId)
+            {
+                _pendingPermissionRequestId = null;
+                _pendingPermissionRequest = null;
+                if (State == AgentClientState.WaitingPermission)
+                {
+                    SetState(AgentClientState.ToolRunning);
+                }
+                // Before the promotion: the subscriber holds one request at
+                // a time and must let go of this one first.
+                Raise(PermissionCancelled, requestId);
+                PromoteNextPermission();
+                return;
+            }
+            for (int remaining = _permissionQueue.Count; remaining > 0; remaining--)
+            {
+                ControlRequestMessage queued = _permissionQueue.Dequeue();
+                if (queued.RequestId != requestId)
+                {
+                    _permissionQueue.Enqueue(queued);
+                }
             }
         }
 

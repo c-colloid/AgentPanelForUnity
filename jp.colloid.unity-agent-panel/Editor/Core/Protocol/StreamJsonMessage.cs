@@ -31,7 +31,11 @@ namespace Colloid.AgentPanel.Core.Protocol
         /// <summary>type=prompt_suggestion -- the CLI's guess at the user's
         /// next prompt, sent after a turn's result when the handshake asked
         /// for it (design note 2026-12-14-prompt-suggestions.md).</summary>
-        PromptSuggestion
+        PromptSuggestion,
+        /// <summary>type=control_cancel_request -- the CLI withdrew a
+        /// control_request it was waiting on (design note
+        /// 2027-01-01-auto-mode-level.md).</summary>
+        ControlCancelRequest
     }
 
     /// <summary>
@@ -152,6 +156,8 @@ namespace Colloid.AgentPanel.Core.Protocol
                     return ControlRequestMessage.FromJson(node, logger);
                 case "control_response":
                     return ControlResponseMessage.FromJson(node, logger);
+                case "control_cancel_request":
+                    return ControlCancelRequestMessage.FromJson(node, logger);
                 case "prompt_suggestion":
                     return PromptSuggestionMessage.FromJson(node, logger);
                 default:

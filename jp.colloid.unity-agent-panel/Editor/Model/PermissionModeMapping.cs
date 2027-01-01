@@ -18,6 +18,34 @@ namespace Colloid.AgentPanel.Model
         private const string CliPlan = "plan";
         private const string CliAcceptEdits = "acceptEdits";
 
+        /// <summary>
+        /// Claude Code's auto mode. Not a PermissionModeOption: the user
+        /// picks it as <see cref="UapAutoApproveLevel.Auto"/>, so it is
+        /// never written to PanelSettings.permissionMode.
+        /// </summary>
+        public const string CliAuto = "auto";
+
+        /// <summary>
+        /// The mode to actually run Claude Code in: "auto" at
+        /// <see cref="UapAutoApproveLevel.Auto"/>, otherwise the stored
+        /// mode. Plan mode wins over Auto -- it is a request to change
+        /// nothing yet, not a statement about who approves.
+        /// </summary>
+        public static string EffectiveCliValue(string storedMode, UapAutoApproveLevel level)
+        {
+            return level == UapAutoApproveLevel.Auto && !IsPlan(storedMode) ? CliAuto : storedMode;
+        }
+
+        public static bool IsPlan(string cliMode)
+        {
+            return string.Equals(cliMode, CliPlan, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static bool IsAuto(string cliMode)
+        {
+            return string.Equals(cliMode, CliAuto, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>Wire value the CLI expects for --permission-mode / set_permission_mode.</summary>
         public static string ToCliValue(PermissionModeOption option)
         {
