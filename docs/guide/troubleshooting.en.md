@@ -6,7 +6,7 @@
 |---|---|
 | Status shows "CLI not found" | Set the executable path under Settings > Connection > Agent > Advanced (executable / command) (it opens automatically while the CLI is not found) |
 | Stuck on "Still connecting... (taking longer than usual)" | The sign-in state (Settings > Connection > Agent; if `ANTHROPIC_API_KEY` is set it takes precedence, so check the authentication method actually used here too) and Settings > Connection > CLI output (stderr) |
-| Too many permission cards | Add per-tool "Always" rules, or raise the auto-approve level |
+| Too many permission cards | Add per-tool "Always" rules, or raise the auto-approve level (with Claude Code, "Auto" asks the least and still blocks dangerous actions) |
 | Japanese text shows in patchy bold or as □ | Enable "Prefer CJK-friendly UI font" under Settings > Panel > Appearance, or install UITK Font Fix |
 | You dismissed an error chip by mistake | Remove it from the ignore list under Settings > Panel > Console errors |
 | Unity tools fail with a "timed out waiting for the Unity main thread" error | The Editor has lost focus or is in Play mode. Bring the Editor back to the front, or have the agent fetch the result with `uap_job_status` |
