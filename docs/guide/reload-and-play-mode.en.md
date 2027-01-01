@@ -2,7 +2,7 @@
 
 [User guide](../USER-GUIDE.en.md) > Script recompiles and Play mode
 
-- Changing a script triggers a domain reload. Just before it, the panel ends the CLI process and saves the session ID, then reconnects to the same session automatically afterwards (banner "Reconnecting to the previous session..." followed by "Session resumed."). Restarting the editor restores the previous session the same way.
+- Changing a script triggers a domain reload. Just before it, the panel ends the CLI process and saves the session ID, then reconnects to the same session automatically afterwards (banner "Reconnecting to the previous session..." followed by "Session resumed."). Restarting the editor restores the previous session the same way. Claude Code deletes sessions left unused for a while (30 days by default); when that has happened, the panel starts a new session and sends the conversation on screen along with your next message.
 - If a reload happens in the middle of a turn, the panel reconnects and then sends "Continue" by itself, and the agent carries on (the default; the conversation log says "Auto-continue"). With auto-continue turned off, the banner "The last turn was interrupted by a script reload." appears instead and waits for you to press "Continue".
 
   ![Interruption banner and the "Continue" button](../images/guide/14-interrupted.png)
