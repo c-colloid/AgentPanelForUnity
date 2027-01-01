@@ -207,10 +207,10 @@ namespace Colloid.AgentPanel.UI
                 autoApproveShortReadOnly: "読取",
                 autoApproveShortUndoable: "戻せる",
                 autoApproveShortAllUnityOps: "全操作",
-                autoApproveMenuTitle: "Unity操作の自動承認",
+                autoApproveMenuTitle: "自動承認レベル",
                 headerAutoApproveTooltipFmt:
                     "自動承認: {0}。クリックで変更でき、待機中の許可申請にも即座に適用されます。"
-                    + "シェルコマンド・ファイル編集・uloopはどのレベルでも必ず確認します。",
+                    + "シェルコマンドとファイル編集は、「自動」と「全ツール自動」以外のレベルでは必ず確認します。",
                 autoApproveConfirmAllTitle: "Unity操作をすべて自動承認しますか？",
                 autoApproveConfirmAllBody:
                     "エージェントが要求するすべてのUnity操作が確認なしで実行されます。"
@@ -367,9 +367,9 @@ namespace Colloid.AgentPanel.UI
                 settingsAutoApproveMovedTooltip:
                     "このパネル独自の Unity ツールをどこまで確認なしで実行するかを決める設定のため、他の権限関連の設定と同じ場所に置いています。",
                 settingsAutoApproveHelp:
-                    "「全ツール自動」未満はこのパネル独自の Unity ツールのみが対象。「全ツール自動」は質問以外をすべて承認します。",
+                    "「自動」は Claude Code の安全性チェックに判断を任せるので、カードはほとんど出ません。ほかは決まった範囲だけを自動承認します。",
                 settingsAutoApproveTooltip:
-                    "確認 / 読み取りのみ / 元に戻せる操作 / Unity操作は全部 の 4 段階はこのパネル独自の Unity ツールだけが対象で、シェル・ファイル編集・他の MCP サーバはカードが出ます。「全ツール自動」はエージェントからの質問(AskUserQuestion)以外のすべての許可要求を承認します。スクリプト検証ゲートと、Undo で戻せない操作を実行した際のターン末の警告は、最も緩いレベルを含めどのレベルでも有効なままです。",
+                    "自動(既定): Claude Code の安全性チェックがすべての操作を審査し、安全なものは実行し、危険なものは止めます。判断は完璧ではありません。Claude Code 以外のエージェントでは「元に戻せる操作まで自動」と同じ動作です。\n\n確認 / 読み取りのみ / 元に戻せる操作 / Unity操作は全部: このパネル独自の Unity ツールだけが対象です。シェル・ファイル編集・他の MCP サーバはカードが出ます。\n\n全ツール自動: エージェントからの質問(AskUserQuestion)と、C# コードの実行・書き換えを行うツールを除き、審査なしですべて承認します。\n\nスクリプト検証ゲートと、Undo で戻せない操作を実行した際のターン末の警告は、どのレベルでも有効です。",
                 toolCardSectionInput: "入力",
                 toolCardSectionResult: "結果",
                 toolCardSectionError: "エラー",
@@ -1029,7 +1029,7 @@ namespace Colloid.AgentPanel.UI
                 settingsUapOpsModulePatchingHint: "Harmony 経由で実行中のエディタのメソッド本体を書き換え、一時停止ポイントを挿入。既定OFF。",
                 settingsUapOpsModulePatchingTooltip: "ドメインリロードなしで変更した static メソッド本体をホットリロード(uap_hot_reload)。"
                     + "ローカル変数を捕捉した file:line での一時停止(uap_pause_point)。Mono スクリプティングランタイム限定"
-                    + "(Unity 6.8+ の CoreCLR エディタは非対応)。呼び出しは常に自動承認されません。",
+                    + "(Unity 6.8+ の CoreCLR エディタは非対応)。「自動」レベル以外では毎回確認します。",
                 settingsUapOpsModuleTestsLabel: "テスト実行",
                 settingsUapOpsModuleTestsHint: "プロジェクトの EditMode テストを実行し、失敗したテストを報告(uap_test_run)。既定OFF。",
                 settingsUapOpsTestFrameworkAbsentHintFmt: "{0} Unity Test Framework パッケージが必要です(未導入)。",
@@ -1106,7 +1106,7 @@ namespace Colloid.AgentPanel.UI
                 settingsUapOpsModuleWebLabel: "Web 取得",
                 settingsUapOpsModuleWebHint: "エージェントが URL の中身を取得(uap_web_fetch)。画像はそのまま表示、PDF などのファイルは Library に保存、ページは本文テキスト。",
                 settingsUapOpsModuleCodeLabel: "動的コード",
-                settingsUapOpsModuleCodeHint: "型付きツールで足りない時だけ、エージェントが C# コードをコンパイルして実行(uap_execute_code)。自動承認の対象外。",
+                settingsUapOpsModuleCodeHint: "型付きツールで足りない時だけ、エージェントが C# コードをコンパイルして実行(uap_execute_code)。「自動」レベル以外では毎回確認します。",
                 permExecuteCodeActionFmt: "action: {0}",
                 permExecuteCodeUsingsFmt: "追加の using: {0}",
                 permExecuteCodeFlagsHeading: "静的スキャンが検出したリスクフラグ:",
@@ -1242,7 +1242,11 @@ namespace Colloid.AgentPanel.UI
                 settingsPromptSuggestionsHelp:
                     "応答のたびに、次に送りそうな文を入力欄に薄く表示します。Tab で入力欄に入ります。",
                 settingsPromptSuggestionsTooltip:
-                    "Claude Code が次に送りそうな文を推測し、空の入力欄に薄い文字で表示します。Tab で入力欄に入り、そのまま送るか書き換えて送れます。勝手に送信されることはありません。何か入力すると消えます。推測には応答のたびにモデルへの小さな追加リクエストがかかります。Claude Code のみ。切り替えは再接続後に反映されます。");
+                    "Claude Code が次に送りそうな文を推測し、空の入力欄に薄い文字で表示します。Tab で入力欄に入り、そのまま送るか書き換えて送れます。勝手に送信されることはありません。何か入力すると消えます。推測には応答のたびにモデルへの小さな追加リクエストがかかります。Claude Code のみ。切り替えは再接続後に反映されます。",
+                autoApproveLevelAuto: "自動(Claude が安全性を判断)",
+                autoApproveShortAuto: "自動",
+                hubAutoApproveDefaultChangedNote: "自動承認レベルの既定が「自動」に変わり、この設定も切り替えました。Claude Code の安全性チェックが安全と判断した操作は、コマンドやファイル編集も含めて確認なしで実行します。レベルはヘッダーからいつでも変更できます。",
+                hubAutoModeUnavailableNote: "自動承認レベルは「自動」ですが、いまのモデル・アカウント・Claude Code のバージョンでは自動モードを使えないため、許可カードが表示されます。その間、パネルは読み取りのみの Unity 操作と元に戻せる Unity 操作だけを自動承認します。モデルを切り替えるか、Claude Code を更新してください。");
         }
     }
 }

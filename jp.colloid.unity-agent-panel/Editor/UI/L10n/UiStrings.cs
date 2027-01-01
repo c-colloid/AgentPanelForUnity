@@ -410,13 +410,13 @@ namespace Colloid.AgentPanel.UI
         public readonly string AutoApproveShortAllUnityOps = "All ops";
         public readonly string AutoApproveShortAllTools = "All tools";
 
-        public readonly string AutoApproveMenuTitle = "Auto-approve Unity operations";
+        public readonly string AutoApproveMenuTitle = "Auto-approve level";
 
         /// <summary>{0} = the current level's name.</summary>
         public readonly string HeaderAutoApproveTooltipFmt =
             "Auto-approve: {0}. Click to change -- it takes effect immediately,"
-            + " including for a request already waiting. Shell commands, file"
-            + " edits and uloop always ask, at every level.";
+            + " including for a request already waiting. Shell commands and file"
+            + " edits ask at every level except Auto and All tools.";
 
         /// <summary>UXA-3: EditorUtility.DisplayDialog title for escalating to AllUnityOps.</summary>
         public readonly string AutoApproveConfirmAllTitle =
@@ -445,6 +445,16 @@ namespace Colloid.AgentPanel.UI
 
         /// <summary>UXA-3: DisplayDialog cancel button.</summary>
         public readonly string AutoApproveConfirmAllCancelButton = "Cancel";
+
+        // Auto level (docs/design-notes/2027-01-01-auto-mode-level.md).
+        public readonly string AutoApproveLevelAuto =
+            "Auto (Claude checks each action)";
+        public readonly string AutoApproveShortAuto =
+            "Auto";
+        public readonly string HubAutoApproveDefaultChangedNote =
+            "The auto-approve level is now Auto, the new default: Claude Code's safety check runs the actions it finds safe, commands and file edits included, without asking. You can change the level in the header at any time.";
+        public readonly string HubAutoModeUnavailableNote =
+            "The auto-approve level is Auto, but auto mode is not available with the current model, account or Claude Code version, so permission cards will appear. Until it is, the panel approves only read-only and undoable Unity operations by itself. Switch models or update Claude Code.";
 
         // -- Phase 5c: uLoop integration + L3 auto-continue ------------------
 
@@ -686,9 +696,9 @@ namespace Colloid.AgentPanel.UI
 
         public readonly string SettingsAutoApproveLabel = "Auto-approve level";
         public readonly string SettingsAutoApproveHelp =
-            "Levels below \"All tools\" cover only this panel's Unity tools; \"All tools\" approves everything but questions.";
+            "Auto lets Claude Code's safety check decide, so cards are rare. The other levels approve a fixed scope.";
         public readonly string SettingsAutoApproveTooltip =
-            "Ask / Read-only / Undoable / All Unity ops apply only to this panel's own Unity tools -- shell commands, file edits and other MCP servers still show a card at those levels. \"All tools\" approves every permission request except questions the agent asks you (AskUserQuestion). The script-validation gate, and the end-of-turn warning about operations Undo cannot take back, stay active at every level including the most permissive one.";
+            "Auto (default): Claude Code's safety check reviews every action, runs the safe ones and blocks the dangerous ones. It is not perfect. With an agent other than Claude Code it works like Undoable.\n\nAsk / Read-only / Undoable / All Unity ops: cover only this panel's own Unity tools. Shell commands, file edits and other MCP servers still show a card.\n\nAll tools: approves everything unreviewed, except questions from the agent (AskUserQuestion) and the tools that run or rewrite C# code.\n\nThe script-validation gate and the end-of-turn warning about operations Undo cannot take back stay active at every level.";
 
         /// <summary>Cross-reference left in the UapOps section after the level moved next to the permission mode (UXIA-3/4).</summary>
         public readonly string SettingsAutoApproveMovedHint =
@@ -1904,7 +1914,7 @@ namespace Colloid.AgentPanel.UI
 
         /// <summary>Kept under the 110-char settings-hint cap (L10nTests); the USER-GUIDE row carries the detail.</summary>
         public readonly string SettingsUapOpsModuleCodeHint =
-            "Lets the agent compile and run a C# snippet (uap_execute_code) when no typed tool fits. Never auto-approved.";
+            "Lets the agent run a C# snippet (uap_execute_code). Asks every time, except at the Auto level.";
 
         public readonly string SettingsWebFetchAllowedHostsLabel = "Allowed hosts";
 
@@ -2597,7 +2607,7 @@ namespace Colloid.AgentPanel.UI
         public readonly string SettingsUapOpsModulePatchingTooltip =
             "Hot-reloads changed static method bodies without a domain reload (uap_hot_reload) and pauses"
             + " at a file:line with locals captured (uap_pause_point). Mono scripting runtime only --"
-            + " Unity 6.8+ CoreCLR Editor is not supported. Every call is never auto-approved.";
+            + " Unity 6.8+ CoreCLR Editor is not supported. Asks every time, except at the Auto level.";
 
         // 2026-09-15 profile-gap affordance (docs/design-notes/
         // 2026-09-15-profile-gaps-and-skill-scaffold.md): shown only when
@@ -3767,7 +3777,11 @@ namespace Colloid.AgentPanel.UI
             string composerPromptSuggestionFmt = null,
             string settingsPromptSuggestionsLabel = null,
             string settingsPromptSuggestionsHelp = null,
-            string settingsPromptSuggestionsTooltip = null)
+            string settingsPromptSuggestionsTooltip = null,
+            string autoApproveLevelAuto = null,
+            string autoApproveShortAuto = null,
+            string hubAutoApproveDefaultChangedNote = null,
+            string hubAutoModeUnavailableNote = null)
         {
             FirstRunCliNotFoundTitle = firstRunCliNotFoundTitle;
             FirstRunCliNotFoundBody = firstRunCliNotFoundBody;
@@ -5345,6 +5359,22 @@ namespace Colloid.AgentPanel.UI
             if (settingsPromptSuggestionsTooltip != null)
             {
                 SettingsPromptSuggestionsTooltip = settingsPromptSuggestionsTooltip;
+            }
+            if (autoApproveLevelAuto != null)
+            {
+                AutoApproveLevelAuto = autoApproveLevelAuto;
+            }
+            if (autoApproveShortAuto != null)
+            {
+                AutoApproveShortAuto = autoApproveShortAuto;
+            }
+            if (hubAutoApproveDefaultChangedNote != null)
+            {
+                HubAutoApproveDefaultChangedNote = hubAutoApproveDefaultChangedNote;
+            }
+            if (hubAutoModeUnavailableNote != null)
+            {
+                HubAutoModeUnavailableNote = hubAutoModeUnavailableNote;
             }
         }
     }
