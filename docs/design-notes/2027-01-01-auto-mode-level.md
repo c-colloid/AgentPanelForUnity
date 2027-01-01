@@ -75,3 +75,25 @@
   審査なしのレベル(「Unity操作は全部自動」「全ツール自動」)へ移るときは確認する。
   ツールチップはレベルごとに段落を分けた。
 - 自動モードが使えないときの会話ログの注記は、警告ではなく通常の注記にした。
+
+## 7. 「自動モードを使えない」の判定と理由(beta.4)
+
+CLI が最新でも「モデルを切り替えるか、Claude Code を更新してください」と出るという報告を受けた。
+beta.3 までの判定は `system/init` の `permissionMode` が `default` かどうかだけで、理由も出していなかった。
+
+実測(CLI 2.1.358):
+
+- `default` で動いている CLI は、ターンごとの `init` でも `default` と報告する。`set_permission_mode` で
+  `auto` を頼めばその場で切り替わる。つまり `default` は「使えない」の証拠にならない。CLI 常駐(既定オフ)で
+  更新前の CLI につなぎ直した場合は、頼んでいないのに「使えない」と出ていた。
+- 断るときは理由が付く: `auto mode unavailable for this model`(Haiku 4.5、Sonnet 4.5、Opus 4.5)、
+  `auto mode disabled by settings`(`disableAutoMode`)。CLI の文字列にはほかに `unavailable for your plan`、
+  `unavailable while fast mode is on`、`availability is not known yet` があるが、こちらは再現していない。
+
+対応:
+
+- `init` が `default` なら、まず `auto` を頼む。会話ログに出すのは断られたときだけ。
+- 「まだ分からない」とタイムアウトは返事ではないので、2 秒おきに 5 回まで聞き直す。
+- 注記に理由と対処を書く(`AutoModeRefusal`)。知らない文言は CLI の応答をそのまま出す。
+
+報告者の環境でどの理由だったかは分かっていない。この版の注記で分かる。
