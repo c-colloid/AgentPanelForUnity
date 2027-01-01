@@ -33,6 +33,12 @@ namespace Colloid.AgentPanel.Model
     /// fired AND its deny still blocked in all five modes, so the script
     /// gate's hook layer is mode-independent. Nothing here can be used to
     /// argue that gate away.
+    ///
+    /// SUPERSEDED IN PART 2027-01-01 (docs/design-notes/2027-01-01-auto-
+    /// mode-level.md): re-measured against CLI 2.1.358, `auto` is a real
+    /// mode now -- a safety classifier inside the CLI judges each call
+    /// instead of asking -- and <see cref="Auto"/> below uses it. The rows
+    /// for the other modes still stand.
     /// </summary>
     public enum UapAutoApproveLevel
     {
@@ -83,6 +89,25 @@ namespace Colloid.AgentPanel.Model
         /// confirmed, never-default opt-in. The user chooses it through the
         /// same escalation confirmation AllUnityOps has.
         /// </summary>
-        AllTools = 4
+        AllTools = 4,
+
+        /// <summary>
+        /// Design note 2027-01-01 (auto-mode-level): hand the decision to
+        /// Claude Code's own auto mode (permission mode "auto"). Its
+        /// classifier reviews every call -- shell, edits, MCP, and the
+        /// IUapNeverAutoApproveTool tools no fixed level covers -- lets
+        /// safe ones run and refuses dangerous ones, so a card is rare.
+        ///
+        /// What the PANEL approves at this level is only the fallback for a
+        /// request that still reaches it (auto mode unavailable for the
+        /// model, the classifier handing a call back, an ACP agent): the
+        /// same set as <see cref="Undoable"/>.
+        ///
+        /// The value is 5 because it is serialized, NOT because it is the
+        /// most permissive: a reviewed call is narrower than AllTools' blind
+        /// yes. AutoApproveLevelLabels.Ordered holds the order on screen.
+        /// The default since v0.63.0.
+        /// </summary>
+        Auto = 5
     }
 }

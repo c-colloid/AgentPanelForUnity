@@ -61,6 +61,38 @@ namespace Colloid.AgentPanel.Core.Protocol
     }
 
     /// <summary>
+    /// type=control_cancel_request (CLI to panel), measured against CLI
+    /// 2.1.358: {"type":"control_cancel_request","request_id":"..."}. The
+    /// CLI no longer wants an answer to that control_request -- e.g. a
+    /// can_use_tool was waiting on the user when the session switched to
+    /// auto mode and the classifier settled it instead.
+    /// Required: request_id.
+    /// </summary>
+    public sealed class ControlCancelRequestMessage : StreamJsonMessage
+    {
+        public string RequestId { get; private set; }
+
+        private ControlCancelRequestMessage()
+        {
+            Type = InboundType.ControlCancelRequest;
+        }
+
+        public static ControlCancelRequestMessage FromJson(JsonNode node, Action<string> logger)
+        {
+            string requestId = node["request_id"].AsString();
+            if (string.IsNullOrEmpty(requestId))
+            {
+                Log(logger, "Dropped control_cancel_request: missing required field 'request_id'.");
+                return null;
+            }
+            var msg = new ControlCancelRequestMessage();
+            msg.ReadCommonFields(node);
+            msg.RequestId = requestId;
+            return msg;
+        }
+    }
+
+    /// <summary>
     /// type=control_response (CLI to panel) -- answers our control_requests
     /// (initialize, interrupt, set_permission_mode, set_model). Wire shape:
     /// {"type":"control_response","response":{"subtype":"success"|"error",

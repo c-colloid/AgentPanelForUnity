@@ -40,7 +40,10 @@ namespace Colloid.AgentPanel.Ops
     /// - Never auto-approved, at ANY auto-approve level including
     ///   AllUnityOps/AllTools -- see <see cref="IUapNeverAutoApproveTool"/>
     ///   for why <see cref="UapDestructiveToolBase"/>'s ordinary
-    ///   confirm-gate is not enough by itself here.
+    ///   confirm-gate is not enough by itself here. At the Auto level
+    ///   Claude Code's own safety check decides first, and a call it
+    ///   allows never reaches the panel (docs/design-notes/2027-01-01-
+    ///   auto-mode-level.md); the confirm rule below still applies.
     /// - CONDITIONALLY destructive, unlike UapDestructiveToolBase's
     ///   always-refuse-without-confirm dispatch: <see cref="IUapDestructiveTool"/>
     ///   is implemented DIRECTLY (not via the base class) because whether
@@ -50,7 +53,7 @@ namespace Colloid.AgentPanel.Ops
     ///   other non-destructive uap_* tool; a snippet the scan flags
     ///   returns a preview (the flags, why, the code hash) and runs
     ///   nothing until the SAME call is repeated with confirm:true.
-    /// - The permission card ALWAYS appears anyway (ReadOnly is false,
+    /// - Below Auto the permission card ALWAYS appears (ReadOnly is false,
     ///   Undoable is false, and IUapNeverAutoApproveTool blocks every
     ///   auto-approve level) and shows the full snippet -- see
     ///   ToolCardDescriber's dedicated uap_execute_code branch.
@@ -158,7 +161,7 @@ namespace Colloid.AgentPanel.Ops
             get
             {
                 return "Compiles and runs a one-off C# snippet (body of a method returning object) when no typed uap_*"
-                    + " tool can do it; PREFER THE TYPED uap_* TOOLS. It is NEVER auto-approved at any level."
+                    + " tool can do it; PREFER THE TYPED uap_* TOOLS. It is NEVER auto-approved, except at Auto, where Claude Code's safety check decides."
                     + " Input: code (required), usings (optional array added to the default System/System.Linq/"
                     + "System.Collections.Generic/UnityEngine/UnityEditor set), confirm (see below),"
                     + " action: run (default) / status / reset."
@@ -169,7 +172,7 @@ namespace Colloid.AgentPanel.Ops
                     + " code, Thread.Sleep, an unconditional loop with no break/return). Flags do not refuse, they"
                     + " require confirm:true: the first call without it returns a preview (flags, why, code hash)"
                     + " and runs nothing. THE SCAN IS A MITIGATION, NOT A SANDBOX: obfuscation can still evade it,"
-                    + " so confirm:true means you trust the code. The permission card always shows the full snippet."
+                    + " so confirm:true means you trust the code. The permission card shows the full snippet."
                     + " Refused while Unity is compiling; in Play Mode, scene changes are lost on exit."
                     + " It runs on the main thread with no time limit: avoid long-running or unbounded code."
                     + " Undo: own Undo group, but the reply says honestly whether any Undo record exists (only if"

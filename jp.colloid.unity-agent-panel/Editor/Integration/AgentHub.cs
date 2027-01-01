@@ -611,6 +611,15 @@ namespace Colloid.AgentPanel.Integration
         /// AppendApiKeyAuthNoteIfNeeded.
         /// </summary>
         private static bool _apiKeyAuthNoted;
+        /// <summary>The permission mode the CLI last reported (system/init or system/status).</summary>
+        private static string _lastCliPermissionMode;
+        /// <summary>One "auto mode is not available" note per spawn or level change.</summary>
+        private static bool _autoModeUnavailableNoted;
+        /// <summary>Asks for auto mode that got no usable answer in a row (see OnAutoModeRefused).</summary>
+        private static int _autoModeAskAgainCount;
+        private static double _autoModeAskAgainAt;
+        private const int MaxAutoModeAskAgain = 5;
+        private const double AutoModeAskAgainSeconds = 2.0;
         private static bool _resumedMidTurn;
         private static int _consecutiveDeaths;
         private static ControlRequestMessage _pendingPermission;
@@ -2107,6 +2116,8 @@ namespace Colloid.AgentPanel.Integration
             client.CompactBoundaryReceived += OnCompactBoundaryReceived;
             client.StatusReceived += OnStatusReceived;
             client.PermissionRequested += OnPermissionRequested;
+            client.PermissionCancelled += OnPermissionCancelled;
+            client.HookDenyReason = FindHookDenyReason;
             client.HookCallbackReceived += OnHookCallbackReceived;
         }
 
@@ -2244,6 +2255,9 @@ namespace Colloid.AgentPanel.Integration
             _pendingCompactTrigger = null;
             _contextUnknownAfterCompaction = false;
             _compacting = false;
+            _lastCliPermissionMode = null;
+            _autoModeUnavailableNoted = false;
+            ForgetAutoModeAskAgain();
             _lastReloadDroppedPermissionTool = null;
             // Same shared-statics rationale again (2026-09-12): a fixture
             // that left the save block armed would silently turn every
@@ -2902,9 +2916,28 @@ namespace Colloid.AgentPanel.Integration
         /// moment this method runs -- so routing the level through that
         /// machinery would make raising it to unblock a stuck card queue a
         /// reconnect instead of ever resolving anything live.
+        ///
+        /// Moving into or out of <see cref="UapAutoApproveLevel.Auto"/> also
+        /// switches the running CLI's permission mode (live, no respawn).
+        /// The CLI then re-judges a request it is already waiting on and
+        /// withdraws it if the classifier settles it
+        /// (<see cref="OnPermissionCancelled"/>). Any other change leaves
+        /// the mode alone: re-sending the stored one would throw a session
+        /// out of a plan mode the agent entered by itself.
         /// </summary>
-        public static void ApplyAutoApproveLevelChanged()
+        public static void ApplyAutoApproveLevelChanged(UapAutoApproveLevel? previous = null)
         {
+            UapAutoApproveLevel level = GetAutoApproveLevel();
+            if (previous.HasValue && previous.Value != level
+                && (previous.Value == UapAutoApproveLevel.Auto || level == UapAutoApproveLevel.Auto))
+            {
+                _autoModeUnavailableNoted = false;
+                ForgetAutoModeAskAgain();
+                if (!PermissionModeMapping.IsPlan(_lastCliPermissionMode))
+                {
+                    SendPermissionModeIfLive();
+                }
+            }
             if (_pendingPermission == null)
             {
                 return;
@@ -2916,6 +2949,160 @@ namespace Colloid.AgentPanel.Integration
             }
             _pendingPermission = null;
             RaiseChanged();
+        }
+
+        /// <summary>
+        /// The permission mode the current settings ask the agent to run
+        /// in. An ACP agent has no classifier behind a mode called "auto",
+        /// so it keeps the stored mode, as does a session started with
+        /// every check skipped.
+        /// </summary>
+        internal static string ResolvePermissionMode()
+        {
+            PanelSettings settings = PanelStateStore.instance.Settings;
+            return !IsClaudeBackend || settings.dangerouslySkipPermissions
+                ? settings.permissionMode
+                : PermissionModeMapping.EffectiveCliValue(settings.permissionMode, settings.autoApproveLevel);
+        }
+
+        private static void SendPermissionModeIfLive()
+        {
+            if (_client != null && IsClaudeBackend
+                && !PanelStateStore.instance.Settings.dangerouslySkipPermissions
+                && _client.State != AgentClientState.NotStarted
+                && _client.State != AgentClientState.Errored)
+            {
+                _client.SetPermissionMode(ResolvePermissionMode());
+            }
+        }
+
+        /// <summary>
+        /// Follows the mode the CLI reports. Approving a plan drops the
+        /// session to "default" (measured, CLI 2.1.358), which would bring
+        /// every card back right when the work starts, so at the Auto level
+        /// the panel puts it into auto mode at that moment. True when it did.
+        /// </summary>
+        private static bool NoteCliPermissionMode(string mode)
+        {
+            if (string.IsNullOrEmpty(mode))
+            {
+                return false;
+            }
+            bool leftPlan = PermissionModeMapping.IsPlan(_lastCliPermissionMode)
+                && !PermissionModeMapping.IsPlan(mode);
+            _lastCliPermissionMode = mode;
+            if (leftPlan && !PermissionModeMapping.IsAuto(mode) && _client != null && IsClaudeBackend
+                && GetAutoApproveLevel() == UapAutoApproveLevel.Auto
+                && !PanelStateStore.instance.Settings.dangerouslySkipPermissions)
+            {
+                _client.SetPermissionMode(PermissionModeMapping.CliAuto);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The mode system/init reports. "default" at the Auto level does
+        /// not by itself mean that auto mode is not available: a CLI the
+        /// panel attached to again runs in the mode it was started with,
+        /// and one that did not know yet at startup stays in "default"
+        /// until it is asked. So ask; only the answer to that says whether
+        /// it is refused, and why (<see cref="OnAutoModeRefused"/>).
+        /// </summary>
+        internal static void NoteInitPermissionMode(string mode)
+        {
+            if (!NoteCliPermissionMode(mode)
+                && string.Equals(mode, "default", StringComparison.OrdinalIgnoreCase)
+                && PermissionModeMapping.IsAuto(ResolvePermissionMode()))
+            {
+                SendPermissionModeIfLive();
+            }
+        }
+
+        /// <summary>
+        /// The CLI did not take the permission mode. "Not known yet" and a
+        /// timeout are no answer, so those are asked again a few times
+        /// before the transcript says that auto mode cannot be used.
+        /// </summary>
+        private static void OnAutoModeRefused(string error)
+        {
+            if (!PermissionModeMapping.IsAuto(ResolvePermissionMode()))
+            {
+                return;
+            }
+            if (AutoModeRefusal.IsUndecided(error) && _autoModeAskAgainCount < MaxAutoModeAskAgain)
+            {
+                _autoModeAskAgainCount++;
+                _autoModeAskAgainAt = UnityEditor.EditorApplication.timeSinceStartup + AutoModeAskAgainSeconds;
+                UnityEditor.EditorApplication.update -= OnAutoModeAskAgainTick;
+                UnityEditor.EditorApplication.update += OnAutoModeAskAgainTick;
+                return;
+            }
+            AppendAutoModeUnavailableNote(error);
+        }
+
+        private static void OnAutoModeAskAgainTick()
+        {
+            if (UnityEditor.EditorApplication.timeSinceStartup >= _autoModeAskAgainAt)
+            {
+                AskForAutoModeAgain();
+            }
+        }
+
+        internal static void AskForAutoModeAgain()
+        {
+            UnityEditor.EditorApplication.update -= OnAutoModeAskAgainTick;
+            if (PermissionModeMapping.IsAuto(ResolvePermissionMode())
+                && !PermissionModeMapping.IsAuto(_lastCliPermissionMode)
+                && !PermissionModeMapping.IsPlan(_lastCliPermissionMode))
+            {
+                SendPermissionModeIfLive();
+            }
+        }
+
+        private static void ForgetAutoModeAskAgain()
+        {
+            _autoModeAskAgainCount = 0;
+            UnityEditor.EditorApplication.update -= OnAutoModeAskAgainTick;
+        }
+
+        /// <summary>
+        /// Says once why cards still appear at the Auto level, with the
+        /// reason the CLI gave and what to do about it.
+        /// </summary>
+        private static void AppendAutoModeUnavailableNote(string error)
+        {
+            if (_autoModeUnavailableNoted || !PermissionModeMapping.IsAuto(ResolvePermissionMode()))
+            {
+                return;
+            }
+            _autoModeUnavailableNoted = true;
+            // A plain note: Auto is the default, so this is a limit of the
+            // model or account, not something the user got wrong.
+            AppendSystemNote(L10n.F(L10n.S.HubAutoModeUnavailableNoteFmt,
+                AutoModeRefusal.Describe(error, _client != null ? _client.CurrentModel : null, L10n.S)), false);
+            SaveSessionCache();
+        }
+
+        /// <summary>
+        /// Says once that the move to the Auto default changed this user's
+        /// level (PanelSettings.EnsureAutoApproveLevelMigrated), unless
+        /// they have picked another one since.
+        /// </summary>
+        internal static void AppendAutoApproveDefaultNoteIfPending()
+        {
+            PanelSettings settings = PanelStateStore.instance.Settings;
+            if (!settings.autoApproveDefaultNoticePending)
+            {
+                return;
+            }
+            settings.autoApproveDefaultNoticePending = false;
+            PanelStateStore.instance.SaveNow();
+            if (settings.autoApproveLevel == UapAutoApproveLevel.Auto)
+            {
+                AppendSystemNote(L10n.S.HubAutoApproveDefaultChangedNote, false);
+                SaveSessionCache();
+            }
         }
 
         /// <summary>Stops the CLI and persists the session cache.</summary>
@@ -4361,6 +4548,32 @@ namespace Colloid.AgentPanel.Integration
         }
 
         /// <summary>
+        /// The panel's two refusals (script gate, uloop off), applied from
+        /// the PreToolUse hook at the Auto level. There the CLI decides by
+        /// itself and OnPermissionRequested, where they normally live, may
+        /// never see the call; the gate's own generated hook is Windows
+        /// only. At every other level those paths answer as before.
+        /// </summary>
+        private static string FindHookDenyReason(ControlRequestMessage request)
+        {
+            if (!IsClaudeBackend || GetAutoApproveLevel() != UapAutoApproveLevel.Auto)
+            {
+                return null;
+            }
+            JsonNode hookInput = request.Request["input"];
+            string toolName = hookInput["tool_name"].AsString(null);
+            JsonNode toolInput = hookInput["tool_input"];
+            string note;
+            string reason = FindScriptGateDenial(toolName, toolInput, out note)
+                ?? FindUloopDenial(toolName, toolInput, out note);
+            if (reason != null)
+            {
+                AppendMidTurnSystemNote(note);
+            }
+            return reason;
+        }
+
+        /// <summary>
         /// The CLI is about to run one of its file-writing tools (the
         /// PreToolUse hook registered in the handshake). Record the target
         /// file as it is now; AgentClient answers the hook right after this
@@ -5429,7 +5642,7 @@ namespace Colloid.AgentPanel.Integration
                     WorkingDirectory = projectRoot,
                     ResumeSessionId = resumeSessionId,
                     Model = ResolveSpawnModel(resumeSessionId, settings.model),
-                    PermissionMode = settings.permissionMode,
+                    PermissionMode = ResolvePermissionMode(),
                     AllowedTools = isAcp ? null : settings.allowedTools,
                     // Option A: with uloop turned off for the agent, the
                     // spawn carries deny patterns for every shell tool on
@@ -5455,8 +5668,10 @@ namespace Colloid.AgentPanel.Integration
                     // Request checkpoints (design note 2026-11-23): the
                     // pre-write hook is Claude Code's control protocol; an
                     // ACP agent's own file edits are not seen this way.
-                    PreToolUseHookMatcher = !isAcp && settings.requestCheckpoints
-                        ? UapCheckpointPolicy.HookMatcher : null,
+                    // Registered even with checkpoints off: the Auto level
+                    // can be picked mid-session and enforces the script
+                    // gate through it (FindHookDenyReason).
+                    PreToolUseHookMatcher = isAcp ? null : UapCheckpointPolicy.HookMatcher,
                     PreToolUseHookCallbackId = UapCheckpointPolicy.HookCallbackId,
                     // Prompt suggestions (design note 2026-12-14): asked
                     // for in the handshake; an ACP agent has no equivalent.
@@ -5516,6 +5731,8 @@ namespace Colloid.AgentPanel.Integration
             client.CompactBoundaryReceived += OnCompactBoundaryReceived;
             client.StatusReceived += OnStatusReceived;
             client.PermissionRequested += OnPermissionRequested;
+            client.PermissionCancelled += OnPermissionCancelled;
+            client.HookDenyReason = FindHookDenyReason;
             client.HookCallbackReceived += OnHookCallbackReceived;
             client.PromptSuggestionReceived += OnPromptSuggestionReceived;
             client.ControlRequestResolved += OnControlRequestResolved;
@@ -6182,8 +6399,9 @@ namespace Colloid.AgentPanel.Integration
             // repeats the same "prefer typed tools" sentence for a reader
             // who only sees uap_help/uap_tools output, never this text.
             new[] { "code", "compiling and running a snippet of C# (uap_execute_code) -- prefer the typed"
-                + " uap_* tools; use uap_execute_code only when no typed tool can do it. It always shows a"
-                + " permission card with the full snippet and is never auto-approved" },
+                + " uap_* tools; use uap_execute_code only when no typed tool can do it. It shows a"
+                + " permission card with the full snippet and is never auto-approved, except at the Auto"
+                + " level, where Claude Code's safety check decides" },
             // 2026-09-28 (docs/design-notes/2026-09-28-uloop-phase4.md):
             // Pro's patching module, steered the same way "code" is above --
             // named explicitly so the agent reaches for the typed tool
@@ -6492,6 +6710,9 @@ namespace Colloid.AgentPanel.Integration
             _scriptGateInertWarned = false;
             _mcpUnavailableWarned = false;
             _apiKeyAuthNoted = false;
+            _lastCliPermissionMode = null;
+            _autoModeUnavailableNoted = false;
+            ForgetAutoModeAskAgain();
             // A switch held for a handshake this client will never finish
             // dies with the client; the next spawn reads the settings.
             _pendingSessionModel = null;
@@ -7307,6 +7528,18 @@ namespace Colloid.AgentPanel.Integration
             RaiseChanged();
         }
 
+        /// <summary>The CLI settled a waiting request itself (auto mode took over, or the turn moved on): take its card down.</summary>
+        private static void OnPermissionCancelled(string requestId)
+        {
+            if (_pendingPermission == null || _pendingPermission.RequestId != requestId)
+            {
+                return;
+            }
+            _pendingPermission = null;
+            CompileGate.DrainPending();
+            RaiseChanged();
+        }
+
         /// <summary>
         /// 2026-08-03: auto-approves a can_use_tool request per
         /// AutoApprovePolicy.ShouldAutoApprove against the user's current
@@ -7446,31 +7679,44 @@ namespace Colloid.AgentPanel.Integration
         /// </summary>
         private static bool TryAutoDenyUloopCommand(ControlRequestMessage request)
         {
-            if (_client == null || PanelStateStore.instance.Settings.uloopAgentUseEnabled)
+            CanUseToolRequest tool = request.CanUseTool;
+            if (_client == null || tool == null)
             {
                 return false;
             }
-            CanUseToolRequest tool = request.CanUseTool;
-            if (tool == null || !ScriptGate.IsShellToolName(tool.ToolName))
+            string note;
+            string reason = FindUloopDenial(tool.ToolName, tool.Input, out note);
+            if (reason == null)
             {
                 return false;
+            }
+            _client.RespondToPermission(request.RequestId, PermissionDecision.DenyTool(reason));
+            AppendMidTurnSystemNote(note);
+            return true;
+        }
+
+        /// <summary>The decision half of <see cref="TryAutoDenyUloopCommand"/>: the deny message, or null to let the call through.</summary>
+        private static string FindUloopDenial(string toolName, JsonNode input, out string note)
+        {
+            note = null;
+            if (PanelStateStore.instance.Settings.uloopAgentUseEnabled || !ScriptGate.IsShellToolName(toolName))
+            {
+                return null;
             }
             // Both shells carry the command in "command"; "script" is the
             // fallback the script gate already reads.
-            string command = tool.Input != null ? tool.Input["command"].AsString(null) : null;
-            if (string.IsNullOrEmpty(command) && tool.Input != null)
+            string command = input != null ? input["command"].AsString(null) : null;
+            if (string.IsNullOrEmpty(command) && input != null)
             {
-                command = tool.Input["script"].AsString(null);
+                command = input["script"].AsString(null);
             }
             if (!UloopAgentUsePolicy.IsUloopInvocation(command))
             {
-                return false;
+                return null;
             }
-            _client.RespondToPermission(request.RequestId,
-                PermissionDecision.DenyTool(UloopAgentUsePolicy.DenyMessage));
-            AppendMidTurnSystemNote(L10n.F(L10n.S.HubUloopAgentUseDeniedFmt,
-                UloopAgentUsePolicy.DescribeCommandForNote(command)));
-            return true;
+            note = L10n.F(L10n.S.HubUloopAgentUseDeniedFmt,
+                UloopAgentUsePolicy.DescribeCommandForNote(command));
+            return UloopAgentUsePolicy.DenyMessage;
         }
 
         /// <summary>
@@ -7491,20 +7737,35 @@ namespace Colloid.AgentPanel.Integration
         /// </summary>
         private static bool TryAutoDenyForScriptGate(ControlRequestMessage request)
         {
-            if (_client == null || !PanelStateStore.instance.Settings.uapScriptGateEnabled)
+            CanUseToolRequest tool = request.CanUseTool;
+            if (_client == null || tool == null)
             {
                 return false;
             }
-            CanUseToolRequest tool = request.CanUseTool;
-            if (tool == null)
+            string note;
+            string reason = FindScriptGateDenial(tool.ToolName, tool.Input, out note);
+            if (reason == null)
             {
                 return false;
+            }
+            _client.RespondToPermission(request.RequestId, PermissionDecision.DenyTool(reason));
+            AppendMidTurnSystemNote(note);
+            return true;
+        }
+
+        /// <summary>The decision half of <see cref="TryAutoDenyForScriptGate"/>: the deny message, or null to let the call through.</summary>
+        private static string FindScriptGateDenial(string toolName, JsonNode input, out string note)
+        {
+            note = null;
+            if (!PanelStateStore.instance.Settings.uapScriptGateEnabled)
+            {
+                return null;
             }
             string offendingPath;
             string denyMessage = ScriptGate.DenyMessage;
-            if (ScriptGate.IsGatedToolName(tool.ToolName))
+            if (ScriptGate.IsGatedToolName(toolName))
             {
-                offendingPath = tool.Input != null ? tool.Input["file_path"].AsString(null) : null;
+                offendingPath = input != null ? input["file_path"].AsString(null) : null;
                 if (ScriptGate.IsProtectedGateFile(offendingPath))
                 {
                     // Defense in depth (SEC-1): a Write/Edit to the gate's
@@ -7512,34 +7773,33 @@ namespace Colloid.AgentPanel.Integration
                     // the staging-redirect message.
                     denyMessage = ScriptGate.ProtectedGateFileDenyMessage;
                 }
-                else if (!ScriptGate.ShouldAutoDeny(tool.ToolName, offendingPath))
+                else if (!ScriptGate.ShouldAutoDeny(toolName, offendingPath))
                 {
-                    return false;
+                    return null;
                 }
             }
-            else if (ScriptGate.IsShellToolName(tool.ToolName))
+            else if (ScriptGate.IsShellToolName(toolName))
             {
                 // "Bash" on macOS/Linux, "PowerShell" on Windows (design
                 // note 2026-09-15-script-gate-steering-and-powershell.md):
                 // both carry the command string in "command"; "script" is
                 // the fallback ToolCardDescriber already reads.
-                string command = tool.Input != null ? tool.Input["command"].AsString(null) : null;
-                if (string.IsNullOrEmpty(command) && tool.Input != null)
+                string command = input != null ? input["command"].AsString(null) : null;
+                if (string.IsNullOrEmpty(command) && input != null)
                 {
-                    command = tool.Input["script"].AsString(null);
+                    command = input["script"].AsString(null);
                 }
                 if (!ScriptGate.TryFindGatedBashTarget(command, out offendingPath))
                 {
-                    return false;
+                    return null;
                 }
             }
             else
             {
-                return false;
+                return null;
             }
-            _client.RespondToPermission(request.RequestId, PermissionDecision.DenyTool(denyMessage));
-            AppendMidTurnSystemNote(L10n.F(L10n.S.HubScriptGateAutoDeniedFmt, offendingPath ?? string.Empty));
-            return true;
+            note = L10n.F(L10n.S.HubScriptGateAutoDeniedFmt, offendingPath ?? string.Empty);
+            return denyMessage;
         }
 
         /// <summary>
@@ -7619,6 +7879,7 @@ namespace Colloid.AgentPanel.Integration
             {
                 return;
             }
+            NoteCliPermissionMode(message.PermissionMode);
             bool compacting;
             if (message.IsCompacting)
             {
@@ -7957,6 +8218,23 @@ namespace Colloid.AgentPanel.Integration
             {
                 OnMcpReconnectResolved(success, error);
             }
+            if (!success && string.Equals(kind, "set_permission_mode", StringComparison.Ordinal))
+            {
+                Log("set_permission_mode failed: " + error);
+                OnAutoModeRefused(error);
+            }
+            if (success && string.Equals(kind, "set_permission_mode", StringComparison.Ordinal))
+            {
+                ForgetAutoModeAskAgain();
+            }
+            if (success && string.Equals(kind, "set_model", StringComparison.Ordinal)
+                && PermissionModeMapping.IsAuto(ResolvePermissionMode())
+                && !PermissionModeMapping.IsPlan(_lastCliPermissionMode))
+            {
+                // Auto mode depends on the model: coming back from one that
+                // does not offer it needs asking again.
+                SendPermissionModeIfLive();
+            }
             if (string.Equals(kind, "set_model", StringComparison.Ordinal))
             {
                 // The user had no confirmation either way (2026-09-17 note):
@@ -8098,6 +8376,11 @@ namespace Colloid.AgentPanel.Integration
             RefreshSlashCommandCatalogCache();
             SendMcpReconnectIfUapOpsFailed(message);
             AppendApiKeyAuthNoteIfNeeded(message);
+            AppendAutoApproveDefaultNoteIfPending();
+            if (message != null)
+            {
+                NoteInitPermissionMode(message.PermissionMode);
+            }
             RaiseChanged();
         }
 

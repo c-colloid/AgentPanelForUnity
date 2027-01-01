@@ -864,13 +864,10 @@ namespace Colloid.AgentPanel.Model
         /// ShouldAutoApprove is the pure decision function consuming this
         /// value; see UapAutoApproveLevel's doc comment for why this is
         /// panel-side policy rather than a CLI --permission-mode value).
-        /// Default ReadOnly -- deliberately the SAME effective behaviour a
-        /// brand-new v0.14.0-era settings asset got from
-        /// <see cref="autoApproveReadOnlyOps"/>'s own default-ON field
-        /// initializer, so a fresh install and a migrated pre-existing
-        /// asset land on the identical level with no visible seam. An
-        /// asset written before this field existed does NOT pick up this
-        /// initializer -- see <see cref="EnsureAutoApproveLevelMigrated"/>.
+        /// Default Auto since v0.63.0 (docs/design-notes/2027-01-01-auto-
+        /// mode-level.md section 6); ReadOnly before that. An existing
+        /// asset does NOT pick up this initializer -- see
+        /// <see cref="EnsureAutoApproveLevelMigrated"/>.
         /// Purely live/read at decision time
         /// (AgentHub.OnPermissionRequested) -- not a spawn argument, so
         /// changing it needs no reconnect (see
@@ -878,39 +875,36 @@ namespace Colloid.AgentPanel.Model
         /// deliberately absent from RequiresReconnect for the same reason
         /// autoApproveReadOnlyOps always was).
         /// </summary>
-        public UapAutoApproveLevel autoApproveLevel = UapAutoApproveLevel.ReadOnly;
+        public UapAutoApproveLevel autoApproveLevel = UapAutoApproveLevel.Auto;
 
         /// <summary>
         /// Migration generation this build's <see cref="autoApproveLevel"/>
         /// seeding logic implements. 1 = the one-time
-        /// autoApproveReadOnlyOps -&gt; autoApproveLevel seed. Follows the
+        /// autoApproveReadOnlyOps -&gt; autoApproveLevel seed; 2 = the
+        /// default moved from ReadOnly to Auto (v0.63.0). Follows the
         /// exact shape of <see cref="CurrentModuleDefaultsGeneration"/> /
         /// <see cref="uapOpsModuleDefaultsGeneration"/> -- see that pair's
         /// doc comments for the full "why a generation stamp, not a plain
-        /// bool" reasoning (a plain "already migrated" bool would work
-        /// identically here since there is currently only one migration
-        /// step, but the generation shape is kept for consistency with the
-        /// sibling migration and in case a future level rework needs a
-        /// second step).
+        /// bool" reasoning.
         /// </summary>
-        public const int CurrentAutoApproveLevelMigrationGeneration = 1;
+        public const int CurrentAutoApproveLevelMigrationGeneration = 2;
 
         /// <summary>
         /// Highest autoApproveLevel migration generation this settings
         /// asset has been migrated through. Zero for both a brand-new
-        /// asset (whose <see cref="autoApproveLevel"/> field initializer
-        /// above already holds the correct value, so the migration is a
-        /// harmless no-op past the gate) and an asset persisted by a
-        /// version that predates <see cref="autoApproveLevel"/> entirely
-        /// (whose deserialization leaves this at its default 0 and
-        /// autoApproveLevel at its own default-ReadOnly initializer,
-        /// exactly the value <see cref="EnsureAutoApproveLevelMigrated"/>
-        /// would seed from autoApproveReadOnlyOps == true anyway -- but the
-        /// seed must still run and still persist the stamp for the
-        /// autoApproveReadOnlyOps == false case, where the pre-migration
-        /// initializer value would otherwise be silently wrong).
+        /// asset and one persisted by a version that predates
+        /// <see cref="autoApproveLevel"/>; both come out at Auto unless the
+        /// old toggle was switched off, which comes out at Ask.
         /// </summary>
         public int autoApproveLevelMigrationGeneration;
+
+        /// <summary>
+        /// Set when the move to the Auto default changed THIS asset's
+        /// level: the next session says so once in its transcript
+        /// (AgentHub.AppendAutoApproveDefaultNoteIfPending), because
+        /// commands and edits stop asking.
+        /// </summary>
+        public bool autoApproveDefaultNoticePending;
 
         /// <summary>
         /// Seeds <see cref="autoApproveLevel"/> from the legacy
@@ -925,6 +919,9 @@ namespace Colloid.AgentPanel.Model
         /// UapOps tools only, nothing else); autoApproveReadOnlyOps ==
         /// false -&gt; Ask (the level that reproduces exactly what the old
         /// bool did when off: every UapOps tool still shows a card).
+        /// Generation 2 then moves ReadOnly to Auto. ReadOnly was the
+        /// default, so a stored one is the old default far more often than
+        /// a decision; every other level was picked by the user and stays.
         /// Returns true when it changed anything (caller decides
         /// whether/when to persist), same contract as
         /// EnsureCjkUiFontDefault/EnsureUapOpsModuleDefaults.
@@ -935,15 +932,24 @@ namespace Colloid.AgentPanel.Model
             {
                 return false;
             }
-            autoApproveLevel = autoApproveReadOnlyOps ? UapAutoApproveLevel.ReadOnly : UapAutoApproveLevel.Ask;
+            if (autoApproveLevelMigrationGeneration < 1)
+            {
+                autoApproveLevel = autoApproveReadOnlyOps ? UapAutoApproveLevel.ReadOnly : UapAutoApproveLevel.Ask;
+            }
+            if (autoApproveLevel == UapAutoApproveLevel.ReadOnly)
+            {
+                autoApproveLevel = UapAutoApproveLevel.Auto;
+                // Generation 0 is mostly a brand-new asset, which has
+                // nothing to be told about.
+                autoApproveDefaultNoticePending = autoApproveLevelMigrationGeneration >= 1;
+            }
             autoApproveLevelMigrationGeneration = CurrentAutoApproveLevelMigrationGeneration;
             // Unconditionally true past the generation gate above, for the
             // exact reason EnsureUapOpsModuleDefaults returns true
             // unconditionally (see that method's own doc comment): stamping
             // autoApproveLevelMigrationGeneration IS the change that MUST
-            // reach disk, even on a run where the seeded level happens to
-            // equal the field initializer's default (the true -&gt; ReadOnly
-            // branch, which matches autoApproveLevel's own default). If this
+            // reach disk, even on a run where the resulting level happens
+            // to equal the field initializer's default. If this
             // returned "did autoApproveLevel actually change value?"
             // instead, that branch would report false, the stamp would go
             // unpersisted, and the migration would silently re-run on every

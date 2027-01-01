@@ -7,7 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-(nothing yet)
+### Added
+
+- **A new auto-approve level, "Auto (Claude checks each action)" (design
+  note `docs/design-notes/2027-01-01-auto-mode-level.md`).** It runs Claude
+  Code in its own auto mode: a safety check reviews every shell command,
+  file edit, Unity operation and MCP call, runs the safe ones without a
+  permission card and blocks the dangerous ones. This includes
+  `uap_execute_code`, which asked every time at every other level, "All
+  tools" included, and still does. Change the level from the header or
+  Settings > Agent > Conversation; it applies to the running session, and a
+  card already on screen goes away if the check settles it. The script
+  validation gate and the uloop switch still refuse what they refused
+  before, and questions from the agent still wait for you. After a plan is
+  approved the session goes back to Auto. Claude Code only: with another
+  agent, or where the model, account or CLI version has no auto mode, the
+  panel approves read-only and undoable Unity operations and shows cards
+  for the rest (a note in the transcript says so).
+
+### Changed
+
+- **Auto is the default auto-approve level (design note
+  `docs/design-notes/2027-01-01-auto-mode-level.md`, section 6).** An
+  existing setting of "Read-only", the old default, moves to Auto once and
+  the transcript says so; change it back and it stays. Every other level is
+  left as it is.
+- Auto comes first in the level menu, without the warning colour or a
+  confirmation dialog, and the setting's tooltip explains the levels one by
+  one.
+
+### Fixed
+
+- A permission card now disappears when Claude Code withdraws the request
+  behind it, instead of staying on screen waiting for an answer nobody
+  reads.
+- The auto-approve tooltip no longer claims that shell commands ask at
+  every level; "All tools" has approved them since it was added.
+- What the agent is told about `uap_execute_code` (tool description,
+  playbook and session instructions) no longer says that it asks at every
+  auto-approve level: at Auto, Claude Code's safety check decides (design
+  note `docs/design-notes/2027-01-01-auto-mode-level.md`).
+- At the Auto level, the panel no longer says that auto mode cannot be used
+  just because Claude Code reports its default mode: it asks Claude Code to
+  switch first, and asks again when the answer is "not known yet". If auto
+  mode is refused, the transcript now gives Claude Code's reason (model,
+  plan, settings or fast mode) and what to do, instead of always suggesting
+  another model or an update (same design note, section 7).
 
 ## [0.62.0] - 2026-12-17
 

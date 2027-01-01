@@ -512,17 +512,51 @@ namespace Colloid.AgentPanel.Tests
         // never re-runs and clobbers a later user choice. -------------------
 
         [Test]
-        public void NewPanelSettings_AutoApproveLevel_DefaultsToReadOnly()
+        public void NewPanelSettings_AutoApproveLevel_DefaultsToAuto_BeforeAndAfterTheLoadPass()
         {
-            // Must match what a v0.14.0-era fresh asset got from
-            // autoApproveReadOnlyOps's own default-ON initializer, so a
-            // brand-new install and a migrated pre-existing asset land on
-            // the identical level.
-            Assert.AreEqual(UapAutoApproveLevel.ReadOnly, new PanelSettings().autoApproveLevel);
+            var settings = new PanelSettings();
+            Assert.AreEqual(UapAutoApproveLevel.Auto, settings.autoApproveLevel);
+            Assert.IsTrue(settings.EnsureAutoApproveLevelMigrated());
+            Assert.AreEqual(UapAutoApproveLevel.Auto, settings.autoApproveLevel);
+            Assert.IsFalse(settings.autoApproveDefaultNoticePending, "nothing changed for a new user");
         }
 
         [Test]
-        public void EnsureAutoApproveLevelMigrated_LegacyToggleTrue_SeedsReadOnly()
+        public void EnsureAutoApproveLevelMigrated_StoredOldDefault_MovesToAutoOnce_AndSaysSo()
+        {
+            var settings = new PanelSettings
+            {
+                autoApproveLevel = UapAutoApproveLevel.ReadOnly,
+                autoApproveLevelMigrationGeneration = 1
+            };
+            Assert.IsTrue(settings.EnsureAutoApproveLevelMigrated());
+            Assert.AreEqual(UapAutoApproveLevel.Auto, settings.autoApproveLevel);
+            Assert.IsTrue(settings.autoApproveDefaultNoticePending);
+
+            settings.autoApproveLevel = UapAutoApproveLevel.ReadOnly;
+            var restored = JsonUtility.FromJson<PanelSettings>(JsonUtility.ToJson(settings));
+            Assert.IsFalse(restored.EnsureAutoApproveLevelMigrated());
+            Assert.AreEqual(UapAutoApproveLevel.ReadOnly, restored.autoApproveLevel, "going back sticks");
+        }
+
+        [TestCase(UapAutoApproveLevel.Ask)]
+        [TestCase(UapAutoApproveLevel.Undoable)]
+        [TestCase(UapAutoApproveLevel.AllUnityOps)]
+        [TestCase(UapAutoApproveLevel.AllTools)]
+        public void EnsureAutoApproveLevelMigrated_ALevelTheUserPicked_Stays(UapAutoApproveLevel level)
+        {
+            var settings = new PanelSettings
+            {
+                autoApproveLevel = level,
+                autoApproveLevelMigrationGeneration = 1
+            };
+            Assert.IsTrue(settings.EnsureAutoApproveLevelMigrated());
+            Assert.AreEqual(level, settings.autoApproveLevel);
+            Assert.IsFalse(settings.autoApproveDefaultNoticePending);
+        }
+
+        [Test]
+        public void EnsureAutoApproveLevelMigrated_LegacyToggleTrue_EndsAtAuto()
         {
             var settings = new PanelSettings
             {
@@ -531,7 +565,7 @@ namespace Colloid.AgentPanel.Tests
             };
 
             Assert.IsTrue(settings.EnsureAutoApproveLevelMigrated());
-            Assert.AreEqual(UapAutoApproveLevel.ReadOnly, settings.autoApproveLevel);
+            Assert.AreEqual(UapAutoApproveLevel.Auto, settings.autoApproveLevel);
             Assert.AreEqual(PanelSettings.CurrentAutoApproveLevelMigrationGeneration,
                 settings.autoApproveLevelMigrationGeneration);
         }
@@ -634,14 +668,13 @@ namespace Colloid.AgentPanel.Tests
             // Pins WHY the method returns true unconditionally past the
             // generation gate, mirroring
             // EnsureUapOpsModuleDefaults_ListAlreadyComplete_StillReportsChange:
-            // the seeded value can equal the field initializer's own default
-            // (true -> ReadOnly) while the generation stamp still needs to
+            // the result can equal the field initializer's own default while the generation stamp still needs to
             // be persisted, or the seed silently re-runs on every future
             // editor start.
             var settings = new PanelSettings
             {
                 autoApproveReadOnlyOps = true,
-                autoApproveLevel = UapAutoApproveLevel.ReadOnly,
+                autoApproveLevel = UapAutoApproveLevel.Auto,
                 autoApproveLevelMigrationGeneration = 0
             };
 
@@ -649,7 +682,7 @@ namespace Colloid.AgentPanel.Tests
                 "stamping the generation is itself a change the caller must persist");
             Assert.AreEqual(PanelSettings.CurrentAutoApproveLevelMigrationGeneration,
                 settings.autoApproveLevelMigrationGeneration);
-            Assert.AreEqual(UapAutoApproveLevel.ReadOnly, settings.autoApproveLevel);
+            Assert.AreEqual(UapAutoApproveLevel.Auto, settings.autoApproveLevel);
         }
 
         [Test]
@@ -662,21 +695,21 @@ namespace Colloid.AgentPanel.Tests
         }
 
         [Test]
-        public void PreV0_15_0SettingsAsset_MissingAutoApproveLevel_MigratesToMatchOldToggle()
+        public void PreV0_15_0SettingsAsset_MissingAutoApproveLevel_KeepsOnlyASwitchedOffToggle()
         {
             // Simulates a settings asset written by v0.15.x (before
             // autoApproveLevel existed): the persisted JSON carries only
             // autoApproveReadOnlyOps. JsonUtility must fill autoApproveLevel
-            // with its declared default (ReadOnly) and
+            // with its declared default and
             // autoApproveLevelMigrationGeneration with 0 rather than fail to
-            // load; EnsureAutoApproveLevelMigrated then brings it to the
-            // value that reproduces the old toggle's behaviour exactly.
+            // load; EnsureAutoApproveLevelMigrated then keeps Ask for a
+            // toggle the user switched off and moves the rest to Auto.
             const string oldAssetJsonToggleOn =
                 "{\"autoApproveReadOnlyOps\":true}";
             var restoredOn = JsonUtility.FromJson<PanelSettings>(oldAssetJsonToggleOn);
             Assert.AreEqual(0, restoredOn.autoApproveLevelMigrationGeneration);
             Assert.IsTrue(restoredOn.EnsureAutoApproveLevelMigrated());
-            Assert.AreEqual(UapAutoApproveLevel.ReadOnly, restoredOn.autoApproveLevel);
+            Assert.AreEqual(UapAutoApproveLevel.Auto, restoredOn.autoApproveLevel);
 
             const string oldAssetJsonToggleOff =
                 "{\"autoApproveReadOnlyOps\":false}";
